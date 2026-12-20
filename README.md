@@ -7,6 +7,8 @@
 
 **เครดิตภาษาไทย:** น้ำหนักโมเดลรุ่นแก้ปัญหาภาษาไทย (อักษรต่างภาษาปนในคำตอบ) เป็นผลงานของ อ.ชาญวิทย์ ([Centillex](https://huggingface.co/centillex) · เครื่องมือ [Wisp](https://centillex-labs.github.io/wisp/)) เผยแพร่ที่ [centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF](https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF) (Apache-2.0) ไฟล์ pack สำหรับ Basalt ที่ใช้รันมาจาก [hotdogs/Qwen4-35B-A3B-GSQ-RCO-TH-IQ3_XXS-Basalt](https://huggingface.co/hotdogs/Qwen4-35B-A3B-GSQ-RCO-TH-IQ3_XXS-Basalt)
 
+**รุ่นที่เร็วกว่า (NVFP4 + DFlash-2):** เว็บจริงตอนนี้รัน pack `Qwen4-35B-A3B TH NVFP4` ที่สร้างจาก pack NVFP4 ทางการของ Basalt + output head ภาษาไทยของ อ.ชาญวิทย์ — ขั้นตอนละเอียดสำหรับให้ AI ทำตาม พร้อมสคริปต์และหลักฐานผลวัด อยู่ที่ [th-nvfp4/PROMPT.md](th-nvfp4/PROMPT.md) (เนื้อหาและซอร์สส่วนอื่นของ README นี้ยังบรรยายชุด IQ3_XXS + MTP)
+
 ![หน้าหลักของ Basalt AI Playground](screenshots/01-main.jpg)
 
 > **หมายเหตุเรื่องซอร์สโค้ด:** repo นี้มีซอร์สของหน้าเว็บ เว็บเซิร์ฟเวอร์ สคริปต์เปิด/ปิด และชุดทดสอบ (ดูหัวข้อ 6.3) ค่า IP จริงของ reverse proxy ใน `web/server.py` ถูกแทนด้วย `<PROXY_IP_n>` ส่วนอื่นเป็นโค้ดชุดเดียวกับที่รันจริง

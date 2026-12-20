@@ -1,0 +1,1 @@
+Write a clean, strictly typed TypeScript module `invoiceCalc.ts` with NO floating-point arithmetic (use `bigint` minor units, scale=2 satang) that computes subtotal, discount, Thai VAT 7% (HALF_UP rounding), optional WHT 3% deduction, and grand total. Export interfaces and a pure function `calculateInvoice`. Return code only.

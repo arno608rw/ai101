@@ -1,0 +1,2 @@
+Return ONLY a single valid JSON object (no markdown fences, no prose) matching this exact schema for a Thai tax invoice:
+{"docNo":"INV-2026-0001","issueDate":"2026-12-20","currency":"THB","scale":2,"lines":[{"sku":"SKU-01","qty":"2","unitPriceMinor":15000,"vatRateBps":700}],"subtotalMinor":30000,"vatMinor":2100,"grandTotalMinor":32100,"balanced":true}

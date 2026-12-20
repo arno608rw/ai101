@@ -1,0 +1,1 @@
+Write a modern ES2024 JavaScript helper `createRateLimiter({ maxRequests, windowMs })` using a sliding window log with automatic pruning and an async `acquire()` method that supports AbortSignal. Include concise JSDoc. Return code only.

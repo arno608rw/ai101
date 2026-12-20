@@ -1,0 +1,1 @@
+A factory buys 3 batches of raw material: 120 kg at 45.50 THB/kg, 80 kg at 52.25 THB/kg, and 200 kg at 48.00 THB/kg. Calculate the exact weighted-average cost per kg (to 4 decimal places), then the total value of 150 kg issued to production, and add 7% VAT (rounded to 2 decimal places). Show brief steps and end with: FINAL_ANSWER=<total_with_vat>.

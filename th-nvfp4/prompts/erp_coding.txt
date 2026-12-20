@@ -1,0 +1,7 @@
+Implement a complete TypeScript service method `postPurchaseInvoice(tx, cmd)` for a Thai SME ERP accounting engine:
+- Must validate `idempotencyKey` against duplicates
+- Must compute VAT 7% (exclusive or inclusive) using integer minor units (`bigint`)
+- Must update inventory weighted-average cost per SKU using `bigint` scaled math
+- Must build balanced double-entry journal lines (Dr Inventory/Expense + Dr Input VAT, Cr Accounts Payable + optional Cr WHT Payable)
+- Must throw explicit typed errors if debits != credits or quantities <= 0
+Return concise, production-ready TypeScript code only.

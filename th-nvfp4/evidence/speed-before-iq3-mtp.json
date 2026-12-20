@@ -1,0 +1,174 @@
+{
+ "label": "th-iq3-mtp (before)",
+ "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
+ "max_tokens": 600,
+ "temperature": 0,
+ "reasoning_effort": "low",
+ "at": "2026-12-20 20:26:53",
+ "rows": [
+  {
+   "task": "thai_language",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 600,
+   "ttft_s": 0.03,
+   "tps": 144.3,
+   "finish": "length"
+  },
+  {
+   "task": "thai_language",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 162.1,
+   "finish": "length"
+  },
+  {
+   "task": "erp_coding",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 600,
+   "ttft_s": 0.0,
+   "tps": 136.4,
+   "finish": "length"
+  },
+  {
+   "task": "erp_coding",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 155.5,
+   "finish": "length"
+  },
+  {
+   "task": "structured_json",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 189,
+   "ttft_s": 0.02,
+   "tps": 189.2,
+   "finish": "stop"
+  },
+  {
+   "task": "structured_json",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 188,
+   "ttft_s": 0.0,
+   "tps": 219.2,
+   "finish": "stop"
+  },
+  {
+   "task": "math_reasoning",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 491,
+   "ttft_s": 0.03,
+   "tps": 206.7,
+   "finish": "stop"
+  },
+  {
+   "task": "math_reasoning",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 491,
+   "ttft_s": 0.02,
+   "tps": 228.2,
+   "finish": "stop"
+  },
+  {
+   "task": "nodejs",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 180.8,
+   "finish": "length"
+  },
+  {
+   "task": "nodejs",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 193.3,
+   "finish": "length"
+  },
+  {
+   "task": "javascript",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 171.5,
+   "finish": "length"
+  },
+  {
+   "task": "javascript",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 600,
+   "ttft_s": 0.01,
+   "tps": 188.7,
+   "finish": "length"
+  },
+  {
+   "task": "typescript",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 156.6,
+   "finish": "length"
+  },
+  {
+   "task": "typescript",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 161.4,
+   "finish": "length"
+  },
+  {
+   "task": "postgresql",
+   "concurrent": 1,
+   "round": 1,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 149.2,
+   "finish": "length"
+  },
+  {
+   "task": "postgresql",
+   "concurrent": 1,
+   "round": 2,
+   "tokens": 600,
+   "ttft_s": 0.02,
+   "tps": 155.2,
+   "finish": "length"
+  },
+  {
+   "task": "thai_language",
+   "concurrent": 2,
+   "round": 1,
+   "per_request_tps": [
+    92.2,
+    96.5
+   ],
+   "aggregate_tps": 183.9
+  },
+  {
+   "task": "thai_language",
+   "concurrent": 2,
+   "round": 2,
+   "per_request_tps": [
+    102.3,
+    104.1
+   ],
+   "aggregate_tps": 204.3
+  }
+ ]
+}

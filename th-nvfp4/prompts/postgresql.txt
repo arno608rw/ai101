@@ -1,0 +1,1 @@
+Write a PostgreSQL 17 SQL migration + query: (1) append-only double-entry tables `gl_journals` and `gl_lines` using `NUMERIC(18,2)` with CHECK constraints and an idempotency_key UNIQUE index, (2) a PL/pgSQL deferred constraint trigger enforcing sum(debit)=sum(credit) per journal, and (3) a trial balance query using CTE. Return SQL only.

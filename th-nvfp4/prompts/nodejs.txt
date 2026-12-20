@@ -1,0 +1,1 @@
+Write a Node.js (native `node:http` + `node:crypto`) graceful-shutdown webhook receiver that verifies HMAC-SHA256 signatures using `crypto.timingSafeEqual`, rejects bodies > 1MB with 413, enforces idempotency keys in a bounded LRU Map, and returns JSON responses. Return code only.
