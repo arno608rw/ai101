@@ -1,0 +1,2660 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Basalt AI Playground — Qwen4-35B-A3B NVFP4 (DFlash-2)</title>
+<script>
+  try {
+    if (localStorage.getItem("basalt_theme_v2") === "dark") {
+      document.documentElement.removeAttribute("data-theme");
+    } else {
+      document.documentElement.setAttribute("data-theme", "light");
+    }
+  } catch {}
+</script>
+<style>
+  :root {
+    --chat-max: none; /* ความกว้างสูงสุดของคอลัมน์แชท (คำตอบ + ช่องพิมพ์) — none = กว้างเต็มคอลัมน์ */
+    --bg: #0b1120;
+    --panel: #111a2e;
+    --panel-2: #0f172a;
+    --surface: #0d1628;
+    --border: #1e2d4a;
+    --text: #e6eefc;
+    --muted: #93a4c3;
+    --accent: #22d3ee;
+    --accent-2: #10b981;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --user-bg: #172a4a;
+    --user-border: #24406e;
+    --reason-bg: #0c1424;
+    --reason-text: #b7c4dc;
+    --code-bg: #070d19;
+    --code-head: #0f172a;
+    --code-text: #d8e5ff;
+    --hover-bg: #14223d;
+    --bar-track: #182640;
+    --tbl-head: #16233d;
+    --tbl-stripe: rgba(255,255,255,.025);
+    --stop-bg: #2b161b;
+    --stop-text: #fca5a5;
+    --stop-border: #7f1d1d;
+    --empty-bg: rgba(17,26,46,.6);
+    --tag-bg: rgba(16,185,129,.14);
+    --tag-hard-bg: rgba(245,158,11,.16);
+    --tag-hard: #fbbf24;
+    --btn-text: #031218;
+    --radius: 12px;
+    --font: "Leelawadee UI", "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+    --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
+  }
+  [data-theme="light"] {
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel-2: #f8fafc;
+    --surface: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-2: #059669;
+    --warn: #b45309;
+    --danger: #dc2626;
+    --user-bg: #dbeafe;
+    --user-border: #93c5fd;
+    --reason-bg: #f8fafc;
+    --reason-text: #334155;
+    --code-bg: #0f172a;
+    --code-head: #1e293b;
+    --code-text: #e2e8f0;
+    --hover-bg: #e2e8f0;
+    --bar-track: #e2e8f0;
+    --tbl-head: #e2e8f0;
+    --tbl-stripe: rgba(15,23,42,.03);
+    --stop-bg: #fee2e2;
+    --stop-text: #991b1b;
+    --stop-border: #fca5a5;
+    --empty-bg: rgba(255,255,255,.88);
+    --tag-bg: rgba(5,150,105,.12);
+    --tag-hard-bg: rgba(180,83,9,.12);
+    --tag-hard: #b45309;
+    --btn-text: #ffffff;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 14px; line-height: 1.55;
+    transition: background .15s ease, color .15s ease;
+  }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; height: 100vh; overflow: hidden; }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; padding: 10px 16px;
+    background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent), #6366f1, var(--accent-2));
+    background-size: 260% 260%;
+    animation: logoFlow 6s ease infinite;
+    color: #031218; font-weight: 800; font-size: 15px;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 2px 12px rgba(34,211,238,.28);
+  }
+  .brand-text { display: flex; flex-direction: column; min-width: 0; }
+  .brand-text h1 {
+    margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .brand-text .sub { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+  .status-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 27px; padding: 0 9px; border-radius: 999px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); font-size: 11.5px; line-height: 1; white-space: nowrap;
+  }
+  .pill-btn {
+    cursor: pointer; font-family: var(--font); font-weight: 600;
+    transition: border-color .15s, background .15s, transform .15s;
+  }
+  .pill-btn:hover { border-color: var(--accent); background: var(--hover-bg); transform: translateY(-1px); }
+  .pill-btn.active { border-color: var(--accent); color: var(--accent); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; position: relative; }
+  .dot.ok { background: var(--accent-2); animation: pulseOk 2.2s ease-in-out infinite; }
+  .dot.busy { background: var(--warn); animation: pulseBusy 0.9s ease-in-out infinite; }
+  .dot.err { background: var(--danger); box-shadow: 0 0 8px rgba(239,68,68,.65); }
+
+  main { display: grid; grid-template-columns: 260px minmax(0, 1fr) 310px; min-height: 0; overflow: hidden; }
+  main.hide-stats { grid-template-columns: 260px minmax(0, 1fr); }
+  main.hide-stats #stats-panel { display: none; }
+
+  aside {
+    background: var(--panel); padding: 12px; overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; gap: 13px; min-width: 0;
+  }
+  aside.left-panel { border-right: 1px solid var(--border); }
+  aside.right-panel { border-left: 1px solid var(--border); gap: 11px; }
+
+  .section-title {
+    font-size: 11.5px; font-weight: 700; color: var(--accent);
+    letter-spacing: 0.01em; margin: 0 0 7px 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cat-tabs {
+    display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px;
+  }
+  .cat-tab {
+    padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    cursor: pointer; font-family: var(--font); white-space: nowrap;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .cat-tab:hover { border-color: var(--accent); color: var(--text); }
+  .cat-tab.active {
+    border-color: var(--accent); background: var(--accent); color: var(--btn-text);
+  }
+  .preset-scroll {
+    max-height: 330px; overflow-y: auto; padding-right: 2px;
+  }
+  .preset-list { display: flex; flex-direction: column; gap: 5px; }
+  .preset-btn {
+    width: 100%; text-align: left; padding: 7px 9px; border-radius: 8px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font); font-size: 12px;
+    cursor: pointer; transition: border-color .15s, background .15s;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .preset-btn:hover { border-color: var(--accent); background: var(--hover-bg); }
+  .preset-btn.hidden { display: none; }
+  .preset-tag {
+    font-size: 10px; color: var(--accent-2); background: var(--tag-bg);
+    padding: 2px 6px; border-radius: 999px; white-space: nowrap; flex-shrink: 0;
+  }
+  .preset-tag.hard { color: var(--tag-hard); background: var(--tag-hard-bg); }
+  .preset-tag.biz { color: #0284c7; background: rgba(2,132,199,.12); }
+  .preset-tag.html { color: #9333ea; background: rgba(147,51,234,.12); }
+
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+  .field label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: var(--muted);
+  }
+  .field label strong { color: var(--text); font-weight: 600; }
+  select, input[type="number"], textarea.sys {
+    width: 100%; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 6px 9px; font-family: var(--font); font-size: 12.5px; outline: none;
+  }
+  select:focus, input[type="number"]:focus, textarea.sys:focus { border-color: var(--accent); }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+  textarea.sys { min-height: 66px; resize: vertical; font-size: 11.5px; }
+  .btn-secondary {
+    width: 100%; height: 34px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text); font-family: var(--font); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .btn-secondary:hover { border-color: var(--danger); color: var(--danger); }
+
+  /* Stats panel */
+  .card {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px;
+  }
+  .meter { margin-bottom: 8px; }
+  .meter:last-child { margin-bottom: 0; }
+  .meter-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11.5px; margin-bottom: 4px;
+  }
+  .meter-head span { color: var(--muted); }
+  .meter-head strong { color: var(--text); font-weight: 700; font-size: 11.5px; }
+  .track { height: 7px; border-radius: 999px; background: var(--bar-track); overflow: hidden; }
+  .fill {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-2), var(--accent));
+    transition: width .35s ease;
+    position: relative; overflow: hidden;
+  }
+  .fill::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+    transform: translateX(-100%);
+    animation: barSheen 2.4s linear infinite;
+  }
+  .fill.warn { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+  .trend { display: block; width: 100%; height: 28px; border-bottom: 1px solid var(--border); }
+  .trend.temp { color: var(--warn); }
+  .trend.power { color: var(--accent-2); }
+  .trend-line { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .trend-area { fill: currentColor; opacity: .13; }
+  .trend-note { margin-top: 6px; font-size: 10.5px; color: var(--muted); text-align: right; }
+  .rand-btn {
+    padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+    border: 1px solid var(--accent-2); background: var(--tag-bg); color: var(--accent-2);
+    cursor: pointer; font-family: var(--font); white-space: nowrap;
+    transition: transform .15s, background .15s, color .15s;
+  }
+  .rand-btn:hover { background: var(--accent-2); color: var(--btn-text); transform: translateY(-1px); }
+  .preset-btn.rolled {
+    border-color: var(--accent-2) !important;
+    box-shadow: 0 0 0 2px rgba(16,185,129,.25);
+  }
+  .typing-dots {
+    display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; margin-left: 6px;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+    animation: dotBounce 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: .18s; background: var(--accent-2); }
+  .typing-dots span:nth-child(3) { animation-delay: .36s; }
+  .code-wrap.expanded {
+    position: fixed; inset: 22px; z-index: 55; margin: 0;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 64px rgba(0,0,0,.45);
+  }
+  .code-wrap.expanded .html-preview { flex: 1; height: auto; min-height: 0; resize: none; }
+  .code-wrap.expanded pre { flex: 1; overflow: auto; }
+  /* เต็มจอ: ขยายเต็มหน้าต่างด้วย CSS เสมอ ส่วน Fullscreen API (ซ่อนแถบเบราว์เซอร์) เป็นของแถมเมื่อเบราว์เซอร์อนุญาต */
+  .code-wrap.is-fs {
+    position: fixed; inset: 0; z-index: 60; margin: 0; max-width: none;
+    display: flex; flex-direction: column; border: none; border-radius: 0; box-shadow: none;
+  }
+  .code-wrap.is-fs .html-preview { flex: 1; height: auto; min-height: 0; resize: none; }
+  .code-wrap.is-fs pre { flex: 1; overflow: auto; }
+  .code-wrap.is-fs .code-head { padding: 7px 12px; }
+  .code-wrap.is-fs .expand-btn { display: none; }
+  .expand-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 54; display: none;
+  }
+  .expand-backdrop.open { display: block; }
+  @keyframes logoFlow { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+  @keyframes pulseOk {
+    0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); }
+    50% { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+  }
+  @keyframes pulseBusy {
+    0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.75); transform: scale(1); }
+    50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); transform: scale(1.12); }
+  }
+  @keyframes barSheen { to { transform: translateX(100%); } }
+  @keyframes dotBounce {
+    0%,80%,100% { transform: translateY(0); opacity: .45; }
+    40% { transform: translateY(-4px); opacity: 1; }
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(8px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes heroFloat {
+    0%,100% { background-position: 0% 0%, 100% 100%, 0 0; }
+    50% { background-position: 20% 15%, 80% 85%, 24px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  }
+  .mini-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; padding: 3px 0; border-bottom: 1px dashed var(--border);
+  }
+  .mini-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .mini-row span { color: var(--muted); }
+  .mini-row strong { color: var(--text); font-weight: 600; text-align: right; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .kpi-box {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 8px;
+  }
+  .kpi-box .k { font-size: 10.5px; color: var(--muted); line-height: 1.25; }
+  .kpi-box .v { font-size: 13.5px; font-weight: 700; color: var(--accent); margin-top: 2px; line-height: 1.2; }
+  .kpi-box .v.green { color: var(--accent-2); }
+  .kpi-box .v.amber { color: var(--warn); }
+  .kpi-sub { grid-column: 1 / -1; font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .kpi-sub ~ .kpi-sub { margin-top: 4px; }
+
+  .speed-chart {
+    display: flex; align-items: flex-end; gap: 5px; height: 74px;
+    padding: 6px 4px 2px 4px; border-bottom: 1px solid var(--border);
+  }
+  .sbar-wrap {
+    flex: 1; height: 100%; display: flex; flex-direction: column;
+    justify-content: flex-end; align-items: center; gap: 3px; min-width: 0;
+  }
+  .sbar-val { font-size: 9.5px; color: var(--muted); line-height: 1; white-space: nowrap; }
+  .sbar {
+    width: 100%; min-height: 4px; border-radius: 4px 4px 1px 1px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    transition: height .3s ease;
+  }
+  .req-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .req-table th, .req-table td {
+    padding: 4px 3px; text-align: right; border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  .req-table th:first-child, .req-table td:first-child { text-align: left; }
+  .req-table th { color: var(--muted); font-weight: 600; font-size: 10.5px; }
+  .req-table td.tps { color: var(--accent-2); font-weight: 700; }
+  .req-table tr:last-child td { border-bottom: none; }
+  .muted-note { font-size: 11px; color: var(--muted); text-align: center; padding: 6px 0; }
+
+  /* Chat pane */
+  .chat-pane {
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; min-height: 0; min-width: 0;
+    overflow: hidden; position: relative;
+  }
+  .chat-pane.drag-over::after {
+    content: "วางรูปภาพหรือเอกสารที่นี่เพื่อวิเคราะห์";
+    position: absolute; inset: 12px; border: 2px dashed var(--accent);
+    border-radius: 14px; background: rgba(11,17,32,.78);
+    color: #fff; font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    pointer-events: none; z-index: 30;
+  }
+  #messages {
+    overflow-y: auto; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .pill-local {
+    border-color: var(--accent-2);
+    color: var(--accent-2);
+    background: var(--tag-bg);
+    font-weight: 700;
+  }
+  .pill-q-free { border-color: var(--accent-2); color: var(--accent-2); background: var(--tag-bg); font-weight: 600; }
+  .pill-q-run { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .pill-q-wait { border-color: var(--warn); color: var(--warn); background: var(--tag-hard-bg); font-weight: 700; animation: qGlow 1.6s ease-in-out infinite; }
+  .pill-q-wait::before {
+    content: ""; width: 20px; height: 6px; flex-shrink: 0;
+    background: radial-gradient(circle at 3px 3px, currentColor 2.4px, transparent 2.9px) 0 0 / 7px 6px repeat-x;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 40%, #000 72%, transparent);
+    mask: linear-gradient(90deg, transparent, #000 40%, #000 72%, transparent);
+    animation: qMarch .7s linear infinite;
+  }
+  .pill-q-run::before {
+    content: ""; width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0;
+    border: 2px solid transparent; border-top-color: currentColor; border-right-color: currentColor;
+    animation: qSpin .9s linear infinite;
+  }
+  .spec-strip {
+    margin-top: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    text-align: left;
+  }
+  .spec-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+  }
+  .spec-item .k { font-size: 10.5px; color: var(--muted); }
+  .spec-item .v { font-size: 12px; font-weight: 700; color: var(--text); margin-top: 2px; word-break: break-word; }
+  .local-proof {
+    margin-top: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--tag-bg);
+    border: 1px solid var(--accent-2);
+    color: var(--accent-2);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .empty {
+    margin: auto; max-width: 680px; text-align: center; color: var(--muted);
+    padding: 22px;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(34,211,238,.12), transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(16,185,129,.12), transparent 45%),
+      radial-gradient(rgba(148,163,184,.16) 1px, transparent 1px),
+      var(--empty-bg);
+    background-size: 160% 160%, 160% 160%, 24px 24px, auto;
+    animation: heroFloat 12s ease-in-out infinite, msgIn .35s ease;
+    border: 1px dashed var(--border); border-radius: 14px;
+  }
+  .spec-item {
+    transition: transform .15s, border-color .15s;
+  }
+  .spec-item:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .preset-btn:hover { border-color: var(--accent); background: var(--hover-bg); transform: translateY(-1px); }
+  .kpi-box { transition: transform .15s, border-color .15s; }
+  .kpi-box:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .msg { animation: msgIn .24s ease-out; }
+  .modal-backdrop.open .modal-card { animation: modalIn .2s ease-out; }
+  .how-box {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    text-align: left;
+  }
+  .how-title {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; font-weight: 700; color: var(--accent); margin-bottom: 8px;
+  }
+  .stack-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .stack-pill {
+    font-size: 11px; padding: 3px 8px; border-radius: 999px;
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  }
+  .flow-line {
+    font-size: 11.5px; color: var(--muted); line-height: 1.5;
+    padding: 6px 8px; border-radius: 7px; background: var(--panel);
+    border: 1px dashed var(--border);
+  }
+  .how-link {
+    background: transparent; border: 1px solid var(--accent); color: var(--accent);
+    border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 600;
+    cursor: pointer; font-family: var(--font); white-space: nowrap;
+  }
+  .how-link:hover { background: var(--hover-bg); }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.58);
+    display: none; align-items: center; justify-content: center;
+    padding: 16px; z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 720px; max-height: 86vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.35);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .modal-head h2 { margin: 0; font-size: 17px; color: var(--text); }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--panel-2);
+    color: var(--text); font-size: 18px; line-height: 1; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .modal-close:hover { border-color: var(--danger); color: var(--danger); }
+  .modal-sec { margin-bottom: 14px; }
+  .modal-sec h3 { margin: 0 0 7px 0; font-size: 13.5px; color: var(--accent); }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .modal-item {
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 11px; font-size: 12.5px;
+  }
+  .modal-item strong { display: block; color: var(--text); margin-bottom: 2px; }
+  .modal-item span { color: var(--muted); font-size: 12px; }
+  .modal-steps { margin: 0; padding-left: 20px; font-size: 12.5px; color: var(--text); }
+  .modal-steps li { margin-bottom: 5px; }
+  .flow-strip {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    padding: 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+  }
+  .flow-node {
+    padding: 5px 10px; border-radius: 8px; background: var(--panel);
+    border: 1px solid var(--accent); color: var(--text); font-size: 12px; font-weight: 600;
+  }
+  .flow-arrow { color: var(--accent-2); font-weight: 800; }
+  .api-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .api-tab {
+    padding: 4px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    cursor: pointer; font-family: var(--font);
+  }
+  .api-tab.active { border-color: var(--accent); background: var(--accent); color: var(--btn-text); }
+  .api-code-panel { display: none; }
+  .api-code-panel.active { display: block; }
+  .api-kv {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px;
+  }
+  @media (max-width: 640px) { .modal-grid, .api-kv { grid-template-columns: 1fr; } }
+  .empty h2 { margin: 0 0 8px 0; color: var(--text); font-size: 16.5px; }
+  .msg {
+    display: flex; flex-direction: column; gap: 6px;
+    max-width: var(--chat-max); width: 100%; min-width: 0; margin: 0 auto;
+  }
+  .msg.user { align-items: flex-end; }
+  .msg.assistant { align-items: flex-start; }
+  .role { font-size: 11px; color: var(--muted); padding: 0 4px; }
+  .bubble {
+    border-radius: var(--radius); padding: 12px 15px;
+    max-width: 100%; min-width: 0; overflow-wrap: anywhere; border: 1px solid var(--border);
+  }
+  .msg.user .bubble {
+    background: var(--user-bg); border-color: var(--user-border);
+    max-width: 85%;
+  }
+  .user-text { white-space: pre-wrap; }
+  .msg-atts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .msg-att-img {
+    max-width: 240px; max-height: 180px; border-radius: 8px;
+    border: 1px solid var(--border); display: block; object-fit: contain; background: #000;
+  }
+  .msg-att-doc {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 8px; font-size: 11.5px;
+    background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  }
+  .msg.assistant .bubble { background: var(--panel); width: 100%; }
+
+  details.reasoning {
+    margin-bottom: 10px; background: var(--reason-bg);
+    border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+  }
+  details.reasoning summary {
+    cursor: pointer; padding: 6px 10px; font-size: 12px;
+    color: var(--warn); user-select: none; list-style: none;
+  }
+  details.reasoning summary::-webkit-details-marker { display: none; }
+  details.reasoning pre {
+    margin: 0; padding: 8px 10px; font-family: var(--mono); font-size: 12px;
+    color: var(--reason-text); white-space: pre-wrap;
+    border-top: 1px solid var(--border); max-height: 220px; overflow-y: auto;
+  }
+
+  /* Rich Markdown output */
+  .md-out h1, .md-out h2, .md-out h3, .md-out h4 {
+    margin: 12px 0 6px 0; line-height: 1.3; color: var(--text);
+  }
+  .md-out h1 { font-size: 18px; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+  .md-out h2 { font-size: 16px; color: var(--accent); }
+  .md-out h3 { font-size: 14.5px; }
+  .md-out p { margin: 5px 0; }
+  .md-out ul, .md-out ol { margin: 5px 0 8px 0; padding-left: 22px; }
+  .md-out li { margin: 2px 0; }
+  .md-out hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+  .md-out blockquote {
+    margin: 6px 0; padding: 6px 12px; border-left: 3px solid var(--accent);
+    background: var(--panel-2); color: var(--muted); border-radius: 0 8px 8px 0;
+  }
+  .md-out code.inline {
+    font-family: var(--mono); font-size: 12px; padding: 1px 5px;
+    border-radius: 5px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--accent); font-variant-ligatures: none;
+  }
+  .tbl-wrap {
+    margin: 8px 0; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px;
+  }
+  .md-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .md-tbl th, .md-tbl td {
+    padding: 7px 10px; border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border); text-align: left; vertical-align: top;
+  }
+  .md-tbl th:last-child, .md-tbl td:last-child { border-right: none; }
+  .md-tbl tr:last-child td { border-bottom: none; }
+  .md-tbl th { background: var(--tbl-head); font-weight: 700; color: var(--text); }
+  .md-tbl tbody tr:nth-child(even) { background: var(--tbl-stripe); }
+
+  /* Code & HTML Live Preview */
+  .code-wrap {
+    margin: 9px 0; border-radius: 9px; overflow: hidden; max-width: 100%; min-width: 0;
+    border: 1px solid var(--border); background: var(--code-bg);
+  }
+  .code-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 8px;
+    padding: 5px 10px; background: var(--code-head);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    font-size: 11px; color: #94a3b8; font-family: var(--mono);
+  }
+  .code-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 5px 6px; margin-left: auto; }
+  .tab-btn, .copy-btn {
+    height: 23px; padding: 0 9px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,.2); background: transparent;
+    color: #e2e8f0; font-family: var(--font); font-size: 11px;
+    cursor: pointer; display: inline-flex; align-items: center;
+  }
+  .tab-btn.active { background: #0ea5e9; border-color: #0ea5e9; color: #031218; font-weight: 700; }
+  .tab-btn:hover, .copy-btn:hover { border-color: #38bdf8; color: #38bdf8; }
+  .tab-btn.active:hover { color: #031218; }
+  .code-wrap pre {
+    margin: 0; padding: 10px 12px; overflow-x: auto;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.5; color: var(--code-text);
+    font-variant-ligatures: none;
+  }
+  .html-preview {
+    width: 100%; min-height: 360px; height: 460px; border: none;
+    background: #ffffff; display: block; resize: vertical;
+  }
+
+  .metrics-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 0 2px; }
+  .metric-chip {
+    display: inline-flex; align-items: center; height: 24px; padding: 0 9px;
+    border-radius: 999px; font-size: 11.5px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); white-space: nowrap;
+  }
+  .metric-chip strong { color: var(--accent-2); margin-left: 4px; font-weight: 700; }
+  .metric-chip.speed strong { color: var(--accent); }
+  .metric-chip.warn { border-color: var(--warn); color: var(--warn); font-weight: 600; }
+  .metric-chip.err { border-color: var(--danger); color: var(--danger); }
+
+  /* คำถามต่อไป: โมเดลเดาคำถามที่น่าถามต่อ แล้วให้ผู้ใช้กดเลือกเอง */
+  .followups { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 0 2px; animation: msgIn .24s ease-out; }
+  .followups-label { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .followup-btn {
+    display: inline-flex; align-items: center; min-height: 30px; max-width: 100%; padding: 5px 12px;
+    border-radius: 999px; border: 1px solid var(--accent); background: var(--panel);
+    color: var(--accent); font-family: var(--font); font-size: 12.5px; line-height: 1.35; text-align: left;
+    cursor: pointer; transition: background .15s, color .15s, transform .15s;
+  }
+  .followup-btn::after { content: "→"; margin-left: 7px; opacity: .7; flex-shrink: 0; }
+  .followup-btn:hover { background: var(--accent); color: var(--btn-text); transform: translateY(-1px); }
+
+  /* Composer & Attachments */
+  .composer {
+    background: var(--panel); border-top: 1px solid var(--border); padding: 10px 16px;
+  }
+  .queue-notice {
+    --q-tone: var(--warn);
+    position: relative; overflow: hidden;
+    max-width: var(--chat-max); margin: 0 auto 8px auto; display: none;
+    padding: 6px 12px 8px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+    background: var(--tag-hard-bg); border: 1px solid var(--warn); color: var(--warn);
+    align-items: center; flex-wrap: wrap; gap: 2px 14px; animation: msgIn .2s ease-out;
+  }
+  .queue-notice.show { display: flex; }
+  .queue-notice .qn-text { flex: 1 1 230px; min-width: 0; line-height: 1.45; }
+  .queue-notice .qlane { margin-left: auto; }
+
+  /* Queue animation: จุดคิวเลื่อนเข้าหาไอคอน GPU ทีละขั้น (ใช้ทั้งแถบเหนือช่องพิมพ์และการ์ดรอคิวในแชท) */
+  .queue-notice::after, .qcard::after {
+    content: ""; position: absolute; left: 0; bottom: 0; width: 34%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--q-tone), transparent);
+    animation: qSweep 1.9s cubic-bezier(.45,0,.55,1) infinite; pointer-events: none;
+  }
+  .qlane {
+    --step: 13px; --dot: 8px; --q-reach: 40px; --q-flow: 18px;
+    display: inline-flex; align-items: center; gap: 5px; height: 30px; flex-shrink: 0;
+  }
+  .qlane.big { --step: 30px; --dot: 23px; --q-reach: 58px; --q-flow: 26px; height: 50px; gap: 7px; }
+  .qlane-more { font: 700 10.5px/1 var(--mono); color: var(--q-tone); }
+  .qlane-more:empty { display: none; }
+  .qlane-dots {
+    position: relative; height: 100%; width: calc(var(--n, 0) * var(--step));
+    transition: width .5s cubic-bezier(.22,1,.36,1);
+  }
+  .qdot {
+    position: absolute; right: calc((var(--step) - var(--dot)) / 2); top: 50%;
+    width: var(--dot); height: var(--dot); margin-top: calc(var(--dot) / -2);
+    transform: translateX(calc(var(--i, 0) * var(--step) * -1));
+    transition: transform .55s cubic-bezier(.22,1,.36,1), opacity .3s ease;
+  }
+  .qdot.join { opacity: 0; transform: translateX(calc(var(--i, 0) * var(--step) * -1 - 16px)) scale(.3); }
+  .qdot.leave { opacity: 0; transform: translateX(calc(var(--i, 0) * var(--step) * -1)) scale(.2); }
+  .qdot.absorb {
+    opacity: 0; z-index: 2; transform: translateX(var(--q-reach)) scale(.3);
+    transition: transform .5s cubic-bezier(.5,0,.75,.2), opacity .18s ease .32s;
+  }
+  .qdot b {
+    display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%;
+    background: var(--q-tone); font: 700 0/1 var(--mono);
+    animation: qBob 1.5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.16s);
+  }
+  .qlane.big .qdot b {
+    position: relative; background: var(--panel); border: 1.5px solid var(--q-tone);
+    color: var(--q-tone); font-size: 10.5px;
+  }
+  .qlane.big.tight .qdot b { font-size: 9px; border-width: 1px; }
+  .qlane.big.tiny .qdot b { font-size: 0; border-width: 1px; } /* เหรียญเล็กเกินจะอ่านเลข: เหลือสี + ป้าย "คุณ" */
+  .qlane.big .qdot.me b {
+    background: var(--accent); border-color: var(--accent); color: var(--btn-text);
+    animation: qBob 1.5s ease-in-out infinite, qHalo 1.6s ease-out infinite;
+  }
+  .qlane.big .qdot.me b::before {
+    content: "คุณ"; position: absolute; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%);
+    font: 700 10px/1 var(--font); color: var(--accent); white-space: nowrap;
+  }
+  .qlane-flow {
+    position: relative; width: calc(var(--q-flow) + 4px); height: 2px; border-radius: 2px; flex-shrink: 0;
+    background: linear-gradient(90deg, transparent, var(--q-tone));
+  }
+  .qlane-flow i {
+    position: absolute; left: 0; top: 50%; width: 4px; height: 4px; margin-top: -2px;
+    border-radius: 50%; background: var(--accent); opacity: 0;
+  }
+  .qlane.busy .qlane-flow i { animation: qFlow 1.05s linear infinite; }
+  .qlane.busy .qlane-flow i:nth-child(2) { animation-delay: .35s; }
+  .qlane.busy .qlane-flow i:nth-child(3) { animation-delay: .7s; }
+  .qchip {
+    position: relative; width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center;
+    color: var(--muted); background: var(--panel); border: 1px solid var(--border);
+    transition: color .3s, border-color .3s;
+  }
+  .qchip svg { width: 15px; height: 15px; display: block; }
+  .qlane.big .qchip { width: 36px; height: 36px; }
+  .qlane.big .qchip svg { width: 19px; height: 19px; }
+  .qlane.busy .qchip { color: var(--accent); border-color: transparent; }
+  .qlane.busy .qchip::before {
+    content: ""; position: absolute; inset: -1px; border-radius: 50%;
+    border: 2px solid transparent; border-top-color: var(--accent); border-right-color: var(--accent-2);
+    animation: qSpin .95s linear infinite;
+  }
+  .qlane.mine .qchip { color: var(--accent-2); }
+  .qchip.gulp { animation: qGulp .5s cubic-bezier(.34,1.56,.64,1); }
+
+  .qcard {
+    --q-tone: var(--warn);
+    position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px;
+    max-width: 480px; padding: 12px 14px; border-radius: 13px;
+    border: 1px solid var(--q-tone); background: var(--tag-hard-bg);
+    animation: msgIn .24s ease-out; transition: border-color .3s, background .3s;
+  }
+  .qcard[data-state="ready"] { --q-tone: var(--accent-2); background: var(--tag-bg); }
+  .qcard-top { display: flex; align-items: center; gap: 12px; }
+  .qcard-pos {
+    position: relative; width: 42px; height: 42px; border-radius: 50%; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: var(--panel); border: 2px solid var(--q-tone); color: var(--q-tone);
+    font: 800 18px/1 var(--mono); transition: border-color .3s, color .3s;
+  }
+  .qcard-pos::after {
+    content: ""; position: absolute; inset: -2px; border-radius: 50%;
+    border: 2px solid var(--q-tone); opacity: 0; pointer-events: none;
+    animation: qPing 1.8s ease-out infinite;
+  }
+  .qcard[data-state="ready"] .qcard-pos::after { animation: none; }
+  .qcard-pos span { display: block; }
+  .qcard-pos span.tick { animation: qTick .4s cubic-bezier(.34,1.56,.64,1); }
+  .qcard-txt { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .qcard-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.35; }
+  .qcard-title strong { color: var(--q-tone); }
+  .qcard-sub { font-size: 12px; color: var(--muted); line-height: 1.35; font-variant-numeric: tabular-nums; }
+  .qcard-note { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .qcard .qlane { align-self: flex-start; max-width: 100%; }
+
+  @keyframes qSweep { from { transform: translateX(-110%); } to { transform: translateX(300%); } }
+  @keyframes qSpin { to { transform: rotate(360deg); } }
+  @keyframes qBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+  @keyframes qHalo { 0% { box-shadow: 0 0 0 0 var(--accent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+  @keyframes qFlow {
+    0% { transform: translateX(0); opacity: 0; }
+    20%, 80% { opacity: 1; }
+    100% { transform: translateX(var(--q-flow)); opacity: 0; }
+  }
+  @keyframes qGulp {
+    0%,100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; }
+    45% { transform: scale(1.2); box-shadow: 0 0 14px 1px var(--accent); }
+  }
+  @keyframes qPing { 0% { transform: scale(1); opacity: .6; } 100% { transform: scale(1.5); opacity: 0; } }
+  @keyframes qTick { 0% { transform: translateY(-9px) scale(.6); opacity: 0; } 100% { transform: translateY(0) scale(1); opacity: 1; } }
+  @keyframes qMarch { to { background-position: 7px 0; } }
+  @keyframes qGlow {
+    0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.5); }
+    50% { box-shadow: 0 0 0 5px rgba(245,158,11,0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .queue-notice::after, .qcard::after { display: none; }
+  }
+  #attachments {
+    max-width: var(--chat-max); margin: 0 auto 8px auto;
+    display: none; flex-wrap: wrap; gap: 8px;
+  }
+  #attachments.has-items { display: flex; }
+  .att-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 8px; border-radius: 9px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    font-size: 12px; color: var(--text); max-width: 260px;
+  }
+  .att-thumb {
+    width: 34px; height: 34px; border-radius: 6px; object-fit: cover;
+    border: 1px solid var(--border); flex-shrink: 0;
+  }
+  .att-meta { display: flex; flex-direction: column; min-width: 0; }
+  .att-name {
+    font-weight: 600; font-size: 11.5px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .att-sub { font-size: 10.5px; color: var(--muted); }
+  .att-rm {
+    width: 20px; height: 20px; border-radius: 50%; border: none;
+    background: transparent; color: var(--muted); font-size: 14px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .att-rm:hover { background: var(--stop-bg); color: var(--stop-text); }
+
+  .composer-inner {
+    max-width: var(--chat-max); margin: 0 auto;
+    display: flex; align-items: flex-end; gap: 8px;
+  }
+  #prompt {
+    flex: 1; min-width: 0; min-height: 44px; max-height: 180px; padding: 10px 12px;
+    border-radius: 10px; background: var(--panel-2); border: 1px solid var(--border);
+    color: var(--text); font-family: var(--font); font-size: 14px; line-height: 1.45;
+    resize: none; outline: none;
+  }
+  #prompt:focus { border-color: var(--accent); }
+  .btn {
+    height: 44px; padding: 0 16px; border-radius: 10px; border: none;
+    font-family: var(--font); font-size: 13.5px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    white-space: nowrap; flex-shrink: 0; gap: 5px;
+  }
+  .btn-attach {
+    background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--border); font-weight: 600;
+  }
+  .btn-attach:hover { border-color: var(--accent); background: var(--hover-bg); }
+  .btn-send {
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    color: var(--btn-text);
+  }
+  .btn-send:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-stop {
+    background: var(--stop-bg); color: var(--stop-text);
+    border: 1px solid var(--stop-border); display: none;
+  }
+  .hint {
+    max-width: var(--chat-max); margin: 6px auto 0 auto; font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+
+  @media (max-width: 1180px) {
+    main { grid-template-columns: 250px minmax(0, 1fr); }
+    aside.right-panel {
+      position: fixed; top: 56px; right: 0; bottom: 0; width: 310px; z-index: 20;
+      box-shadow: -8px 0 24px rgba(0,0,0,.28);
+    }
+    main.hide-stats aside.right-panel { display: none; }
+  }
+  @media (max-width: 820px) {
+    main, main.hide-stats { grid-template-columns: minmax(0, 1fr); }
+    aside.left-panel { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">B</div>
+      <div class="brand-text">
+        <h1>Basalt AI Playground — Qwen4-35B-A3B NVFP4 (DFlash-2)</h1>
+        <div class="sub">เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · Basalt v0.10.0 · Local AI 100%</div>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span class="pill pill-local">Local AI 100%</span>
+      <span class="pill" id="status-pill"><span class="dot" id="status-dot"></span><span id="status-text">กำลังตรวจสอบ...</span></span>
+      <span class="pill pill-q-free" id="queue-pill">คิว: ไม่มีคิว (ว่าง)</span>
+      <span class="pill" id="slot-pill">Slot: --</span>
+      <span class="pill" id="vram-pill">VRAM: --</span>
+      <span class="pill" id="temp-pill">อุณหภูมิ: --</span>
+      <span class="pill" id="power-pill">ไฟ: --</span>
+      <button class="pill pill-btn" id="api-toggle" type="button">Public API</button>
+      <button class="pill pill-btn" id="about-toggle" type="button">เบื้องหลังระบบ</button>
+      <button class="pill pill-btn active" id="stats-toggle" type="button">สถิติการทำงาน</button>
+      <button class="pill pill-btn" id="theme-toggle" type="button">โหมดมืด</button>
+    </div>
+  </header>
+
+  <main id="layout">
+    <aside class="left-panel">
+      <div>
+        <div class="section-title">
+          <span>โจทย์ทดสอบ (28 ข้อ)</span>
+          <span style="display:inline-flex;align-items:center;gap:6px;">
+            <button type="button" class="rand-btn" id="random-preset-btn" title="สุ่มโจทย์ทดสอบ 1 ข้อ">🎲 สุ่มเล่น</button>
+            <span id="preset-count" style="color:var(--muted);font-size:10.5px;">28 ข้อ</span>
+          </span>
+        </div>
+        <div class="cat-tabs" id="cat-tabs">
+          <button type="button" class="cat-tab active" data-cat="all">ทั้งหมด</button>
+          <button type="button" class="cat-tab" data-cat="hard">โจทย์ยาก</button>
+          <button type="button" class="cat-tab" data-cat="biz">ธุรกิจ/บัญชี</button>
+          <button type="button" class="cat-tab" data-cat="tech">โค้ด/ระบบ</button>
+          <button type="button" class="cat-tab" data-cat="html">HTML/แอป</button>
+        </div>
+        <div class="preset-scroll">
+          <div class="preset-list" id="preset-list">
+            <button class="preset-btn" data-preset="logic" data-cat="hard"><span>ปริศนาตรรกะ 5 เงื่อนไข</span><span class="preset-tag hard">ตรรกะ</span></button>
+            <button class="preset-btn" data-preset="bayes" data-cat="hard"><span>โจทย์คณิตฯ Bayes + EV</span><span class="preset-tag hard">คณิตฯ</span></button>
+            <button class="preset-btn" data-preset="sec_audit" data-cat="hard"><span>จับผิดโค้ด Race + SQLi + Float</span><span class="preset-tag hard">Security</span></button>
+            <button class="preset-btn" data-preset="vrp" data-cat="hard"><span>จัดเส้นทางรถส่งของ 2 คัน (VRP)</span><span class="preset-tag hard">อัลกอริทึม</span></button>
+            <button class="preset-btn" data-preset="game_theory" data-cat="hard"><span>ทฤษฎีเกม &amp; สงครามราคา</span><span class="preset-tag hard">กลยุทธ์</span></button>
+            <button class="preset-btn" data-preset="med_case" data-cat="hard"><span>วิเคราะห์ยาตีกัน &amp; อาการฉุกเฉิน</span><span class="preset-tag hard">การแพทย์</span></button>
+
+            <button class="preset-btn" data-preset="cashflow" data-cat="biz"><span>วิเคราะห์กระแสเงินสด SME</span><span class="preset-tag biz">การเงิน</span></button>
+            <button class="preset-btn" data-preset="vat" data-cat="biz"><span>คำนวณภาษี VAT 7% + ใบลดหนี้</span><span class="preset-tag biz">ภาษี</span></button>
+            <button class="preset-btn" data-preset="wht" data-cat="biz"><span>หัก ณ ที่จ่าย (WHT) 5 กรณี</span><span class="preset-tag biz">บัญชี</span></button>
+            <button class="preset-btn" data-preset="contract" data-cat="biz"><span>ตรวจจุดเสี่ยงสัญญาซอฟต์แวร์</span><span class="preset-tag biz">กฎหมาย</span></button>
+            <button class="preset-btn" data-preset="breakeven" data-cat="biz"><span>จุดคุ้มทุนร้านกาแฟ + Sensitivity</span><span class="preset-tag biz">ลงทุน</span></button>
+            <button class="preset-btn" data-preset="thai" data-cat="biz"><span>ร่างข้อความธุรกิจไทย</span><span class="preset-tag biz">ไทย</span></button>
+
+            <button class="preset-btn" data-preset="arch" data-cat="tech"><span>ออกแบบระบบ 500 สาขา</span><span class="preset-tag">ระบบ</span></button>
+            <button class="preset-btn" data-preset="erp" data-cat="tech"><span>เขียนโค้ด ERP (TS + PG)</span><span class="preset-tag">โค้ด</span></button>
+            <button class="preset-btn" data-preset="sql" data-cat="tech"><span>จูน SQL PostgreSQL 40M แถว</span><span class="preset-tag">DB</span></button>
+            <button class="preset-btn" data-preset="refactor" data-cat="tech"><span>Refactor โค้ด Legacy + Test</span><span class="preset-tag">Refactor</span></button>
+            <button class="preset-btn" data-preset="json" data-cat="tech"><span>JSON ใบแจ้งหนี้ (Strict)</span><span class="preset-tag">JSON</span></button>
+
+            <button class="preset-btn" data-preset="html_dash" data-cat="html"><span>สร้างแดชบอร์ดสรุป Q4 (HTML)</span><span class="preset-tag html">HTML</span></button>
+            <button class="preset-btn" data-preset="html_calc" data-cat="html"><span>สร้างแอปคิด VAT &amp; WHT สด (HTML)</span><span class="preset-tag html">แอป</span></button>
+            <button class="preset-btn" data-preset="html_game" data-cat="html"><span>สร้างเกมงูเล่นได้จริง (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_frog" data-cat="html"><span>เกมกบข้ามถนน (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_brick" data-cat="html"><span>เกมตีลูกบอลทุบอิฐ (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_pong" data-cat="html"><span>เกมปิงปองตีโต้กับคอม (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_shooter" data-cat="html"><span>เกมยานยิงอุกกาบาต (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_mole" data-cat="html"><span>เกมตีตัวตุ่น (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_memory" data-cat="html"><span>เกมจับคู่เปิดไพ่ (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_ox" data-cat="html"><span>เกม OX เล่นกับคอม (HTML)</span><span class="preset-tag html">เกม</span></button>
+            <button class="preset-btn" data-preset="html_mines" data-cat="html"><span>เกมกวาดทุ่นระเบิด (HTML)</span><span class="preset-tag html">เกม</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">ค่าพารามิเตอร์</div>
+        <div class="field">
+          <label for="reasoning">ระดับการคิด (Reasoning)</label>
+          <select id="reasoning">
+            <option value="low" selected>low (เร็วสุด / แนะนำ)</option>
+            <option value="none">none (ปิดการคิด / ตอบทันที)</option>
+            <option value="high">high (คิดละเอียด)</option>
+            <option value="xhigh">xhigh (คิดสูงสุด)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="temp">Temperature <strong id="temp-val">0.20</strong></label>
+          <input id="temp" type="range" min="0" max="1.5" step="0.05" value="0.2" />
+        </div>
+        <div class="field">
+          <label for="max-tokens">Max Tokens</label>
+          <input id="max-tokens" type="number" min="64" max="32768" step="64" value="32768" />
+        </div>
+        <div class="field">
+          <label for="system-prompt">System Prompt</label>
+          <textarea id="system-prompt" class="sys">คุณคือโมเดล Qwen4-35B-A3B NVFP4 (DFlash-2) ที่รันแบบ Local AI 100% บนเครื่อง PC ผ่าน Basalt v0.10.0 (RTX 5060 Ti 16GB + Ultra 9 285K + DDR5 96GB) ไม่ได้รันบน Cloud ภายนอก เชี่ยวชาญการพัฒนา ERP (TypeScript, Node.js, PostgreSQL), บัญชีภาษีไทย, วิเคราะห์รูปภาพ/เอกสาร และการแก้ปัญหาซับซ้อน ตอบเป็นภาษาไทยหรืออังกฤษเท่านั้น ห้ามปนอักษรจีนโดยเด็ดขาด จัดรูปแบบ Markdown (หัวข้อ/ตาราง/โค้ด) สวยงาม หรือส่งบล็อก ```html เมื่อผู้ใช้ขอหน้าเว็บ/แดชบอร์ด</textarea>
+        </div>
+        <button class="btn-secondary" id="clear-btn" type="button">ล้างแชททั้งหมด</button>
+      </div>
+    </aside>
+
+    <section class="chat-pane" id="drop-zone">
+      <div id="messages">
+        <div class="empty" id="empty-state">
+          <h2>พร้อมทดสอบ Basalt v0.10.0 + Qwen4-35B-A3B NVFP4</h2>
+          <p>พิมพ์คำถาม, กดโจทย์ยากทางซ้าย หรือกด <strong>แนบไฟล์</strong> / ลากวาง / Ctrl+V วางรูปภาพ (Vision จริง) และเอกสาร PDF, DOCX, XLSX, CSV, TXT, โค้ด ได้ทันที</p>
+          <div class="local-proof">✓ เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · รัน Local AI 100% ไม่เรียก Cloud API</div>
+          <div class="spec-strip">
+            <div class="spec-item"><div class="k">ซีพียู</div><div class="v" id="empty-cpu">กำลังโหลด...</div></div>
+            <div class="spec-item"><div class="k">การ์ดจอ</div><div class="v" id="empty-gpu">กำลังโหลด...</div></div>
+            <div class="spec-item"><div class="k">แรม</div><div class="v" id="empty-ram">กำลังโหลด...</div></div>
+            <div class="spec-item"><div class="k">ไฟล์โมเดลในเครื่อง</div><div class="v" id="empty-model">กำลังโหลด...</div></div>
+          </div>
+          <div class="how-box">
+            <div class="how-title">
+              <span>ใช้อะไรทำ &amp; ทำอย่างไร</span>
+              <span style="display:inline-flex;gap:6px;">
+                <button type="button" class="how-link" id="open-api-inline">Public API</button>
+                <button type="button" class="how-link" id="open-about-inline">ดูวิธีทำและสถาปัตยกรรม</button>
+              </span>
+            </div>
+            <div class="stack-pills">
+              <span class="stack-pill">Qwen4-35B-A3B NVFP4 (32.02 GB)</span>
+              <span class="stack-pill">Basalt v0.10.0 + DFlash-2</span>
+              <span class="stack-pill">Vision dynamic</span>
+              <span class="stack-pill">Python Proxy</span>
+              <span class="stack-pill">Tailscale + Caddy HTTPS</span>
+            </div>
+            <div class="flow-line">เบราว์เซอร์ (HTTPS) → Caddy Reverse Proxy → Tailscale VPN (เข้ารหัส) → PC ลุงจืด → Basalt v0.10.0 (RTX 5060 Ti 16GB + RAM 96GB)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="queue-notice" id="queue-notice"></div>
+        <div id="attachments"></div>
+        <div class="composer-inner">
+          <input id="file-input" type="file" multiple hidden accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.pdf,.docx,.xlsx,.xlsm,.csv,.tsv,.txt,.md,.json,.xml,.sql,.ts,.tsx,.js,.jsx,.py,.html,.htm,.css,.log,.yaml,.yml,.ps1" />
+          <button class="btn btn-attach" id="attach-btn" type="button" title="แนบรูปภาพหรือเอกสาร">แนบไฟล์</button>
+          <textarea id="prompt" rows="1" placeholder="พิมพ์คำถาม โจทย์โค้ด หรือ Ctrl+V วางรูปภาพเพื่อวิเคราะห์..."></textarea>
+          <button class="btn btn-stop" id="stop-btn" type="button">หยุด</button>
+          <button class="btn btn-send" id="send-btn" type="button">ส่ง</button>
+        </div>
+        <div class="hint">
+          <span>Enter = ส่ง · Shift+Enter = ขึ้นบรรทัดใหม่ · รองรับรูปภาพ &amp; PDF/DOCX/XLSX/CSV/Code</span>
+          <span id="model-badge">Model: --</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="right-panel" id="stats-panel">
+      <div>
+        <div class="section-title"><span>สเปกเครื่องลุงจืด (Local AI 100%)</span><span style="color:var(--accent-2);font-size:11px;">✓ Local</span></div>
+        <div class="card">
+          <div class="mini-row"><span>ซีพียู</span><strong id="sp-cpu">--</strong></div>
+          <div class="mini-row"><span>การ์ดจอ</span><strong id="sp-gpu">--</strong></div>
+          <div class="mini-row"><span>แรม</span><strong id="sp-ram">--</strong></div>
+          <div class="mini-row"><span>ระบบ</span><strong id="sp-os">--</strong></div>
+          <div class="mini-row"><span>ไฟล์โมเดล</span><strong id="sp-model">--</strong></div>
+          <div class="mini-row"><span>โหมดทำงาน</span><strong style="color:var(--accent-2);">รันบนเครื่อง 100%</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title"><span>สถิติฮาร์ดแวร์สด</span><span id="live-badge" style="color:var(--accent-2);font-size:11px;">ว่าง</span></div>
+        <div class="card">
+          <div class="meter">
+            <div class="meter-head"><span>GPU Load</span><strong id="st-gpu-util">--%</strong></div>
+            <div class="track"><div class="fill" id="bar-gpu"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>VRAM</span><strong id="st-vram">-- / -- GB</strong></div>
+            <div class="track"><div class="fill" id="bar-vram"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>System RAM</span><strong id="st-ram">-- / -- GB</strong></div>
+            <div class="track"><div class="fill" id="bar-ram"></div></div>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>อุณหภูมิ</span><strong id="st-temp">-- °C</strong></div>
+            <svg class="trend temp" id="trend-temp" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path class="trend-area" /><path class="trend-line" /></svg>
+          </div>
+          <div class="meter">
+            <div class="meter-head"><span>พลังงาน</span><strong id="st-power">-- W</strong></div>
+            <svg class="trend power" id="trend-power" viewBox="0 0 120 28" preserveAspectRatio="none" aria-hidden="true"><path class="trend-area" /><path class="trend-line" /></svg>
+          </div>
+          <div class="trend-note" id="trend-note">เส้นกราฟ = กำลังเก็บข้อมูล</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">สถานะ Basalt Engine</div>
+        <div class="card">
+          <div class="mini-row"><span>สถานะสด / ความเร็ว</span><strong id="st-live-state">--</strong></div>
+          <div class="mini-row"><span>คิวงานสด (FIFO)</span><strong id="st-queue">ว่าง (0 / 12)</strong></div>
+          <div class="mini-row"><span>Slot ที่ทำงานพร้อมกัน</span><strong id="st-slots">--</strong></div>
+          <div class="mini-row"><span>รับงานพร้อมกัน (ทั้งระบบ / ต่อคน)</span><strong id="st-limits">--</strong></div>
+          <div class="mini-row"><span>Context ต่อ slot (คำถาม + คำตอบ)</span><strong id="st-ctx">--</strong></div>
+          <div class="mini-row"><span>เอนจินเปิดต่อเนื่อง</span><strong id="st-uptime">--</strong></div>
+          <div class="mini-row"><span>งานที่เว็บรับทำแล้ว</span><strong id="st-served">--</strong></div>
+          <div class="mini-row"><span>Vision (อ่านรูปภาพ)</span><strong id="st-vision">--</strong></div>
+          <div class="mini-row"><span>KV Cache</span><strong id="st-kv">-- / --</strong></div>
+          <div class="mini-row"><span>Expert Cache (VRAM)</span><strong id="st-exp-vram">--</strong></div>
+          <div class="mini-row"><span>Expert Arena (RAM)</span><strong id="st-exp-ram">--</strong></div>
+          <div class="mini-row"><span>Quant / Spec</span><strong id="st-spec">--</strong></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">สรุปสถิติการทำงาน</div>
+        <div class="kpi-grid">
+          <div class="kpi-sub" id="st-total-note">ยอดสะสม</div>
+          <div class="kpi-box"><div class="k">คำสั่งทั้งหมด</div><div class="v" id="st-reqs">0</div></div>
+          <div class="kpi-box"><div class="k">โทเคนสร้างรวม</div><div class="v" id="st-toks">0</div></div>
+          <div class="kpi-sub" id="st-window-note">ค่าเฉลี่ย/สูงสุด จากคำสั่งล่าสุด</div>
+          <div class="kpi-box"><div class="k">ความเร็วเฉลี่ย</div><div class="v green" id="st-avg-tps">--</div></div>
+          <div class="kpi-box"><div class="k">ความเร็วสูงสุด</div><div class="v green" id="st-peak-tps">--</div></div>
+          <div class="kpi-box"><div class="k">TTFT เฉลี่ย</div><div class="v" id="st-avg-ttft">--</div></div>
+          <div class="kpi-box"><div class="k">Cache Hit เฉลี่ย</div><div class="v amber" id="st-avg-hit">--</div></div>
+          <div class="kpi-box" style="grid-column: span 2;"><div class="k">DFlash-2 Accept เฉลี่ย</div><div class="v" id="st-avg-draft">--</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">กราฟความเร็ว 8 คำสั่งล่าสุด (tok/s)</div>
+        <div class="card">
+          <div class="speed-chart" id="speed-chart"><div class="muted-note" style="width:100%;">ยังไม่มีข้อมูล</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">ประวัติคำสั่งล่าสุด</div>
+        <div class="card" style="padding:6px 8px;">
+          <table class="req-table">
+            <thead>
+              <tr><th>#</th><th>tok/s</th><th>TTFT</th><th>โทเคน</th><th>Cache</th><th>DFlash</th></tr>
+            </thead>
+            <tbody id="req-tbody">
+              <tr><td colspan="6" class="muted-note">ยังไม่มีคำสั่ง</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div class="expand-backdrop" id="expand-backdrop"></div>
+<div class="modal-backdrop" id="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="about-title">เบื้องหลังระบบ — ใช้อะไรทำ &amp; ทำอย่างไร</h2>
+      <button type="button" class="modal-close" id="close-about" aria-label="ปิด">×</button>
+    </div>
+    <div class="modal-sec">
+      <h3>1. ใช้อะไรทำ (Tech Stack จริงบนเครื่องลุงจืด)</h3>
+      <div class="modal-grid">
+        <div class="modal-item"><strong>AI Model (ในเครื่อง)</strong><span>Qwen4-35B-A3B Official NVFP4 (32.02 GB) แบบ MoE มี Vision + DFlash-2 ในไฟล์เดียว ไม่เรียก Cloud API</span></div>
+        <div class="modal-item"><strong>Inference Engine</strong><span>Basalt v0.10.0 (Windows Native Blackwell SM120) · KV NVFP4 · Adaptive Expert Cache (VRAM + RAM 96GB) · vision=dynamic</span></div>
+        <div class="modal-item"><strong>Web &amp; ตัวแกะเอกสาร</strong><span>Python stdlib ThreadingHTTPServer + Vanilla HTML/CSS/JS (ไม่ใช้ CDN) · แกะไฟล์ด้วย Pillow, pypdf, openpyxl, zipfile/XML · ดึงค่าสดจาก nvidia-smi</span></div>
+        <div class="modal-item"><strong>Sandbox &amp; ความปลอดภัย</strong><span>iframe sandbox + CSP ปิดเน็ตในหน้าตัวอย่าง · แกะไฟล์ผ่าน Isolated Subprocess 15s (กัน ZIP/Image Bomb &amp; XXE) · กัน SSRF · ระบบคิว FIFO (รอสูงสุด 12 งาน · 2 งาน/IP) + Rate Limit · Tailscale + Caddy HTTPS · พอร์ต AI ล็อกเฉพาะ localhost</span></div>
+      </div>
+    </div>
+    <div class="modal-sec">
+      <h3>2. ทำอย่างไร (4 ขั้นตอนจริง)</h3>
+      <ol class="modal-steps">
+        <li><strong>Benchmark &amp; จูน 239 รอบ:</strong> เทียบ Basalt, PolyStrata และ llama.cpp ข้ามหลาย quantization จนได้ชุดที่เร็วที่สุดจริง <strong>238.84 tok/s</strong> (รันเดี่ยวบน ERP Coding)</li>
+        <li><strong>เปิด Native Vision &amp; แกะเอกสาร:</strong> เปิดโหมด <code>vision=dynamic</code> ในไฟล์โมเดลเดิม เพื่ออ่านรูปภาพตรงบน GPU และเขียน <code>/api/extract</code> แกะ PDF, Word, Excel, CSV, โค้ดในเครื่อง</li>
+        <li><strong>สร้างหน้าเว็บทดสอบ:</strong> รองรับ Streaming SSE สด, ปุ่มแนบไฟล์/ลากวาง/Ctrl+V, โหมดสว่าง/มืด, ตาราง Markdown + Render หน้าเว็บ HTML แบบ Sandbox พร้อมแผงสถิติฮาร์ดแวร์สด</li>
+        <li><strong>เปิดให้เพื่อนลองผ่าน HTTPS:</strong> เชื่อม PC ลุงจืดออกเว็บผ่าน Tailscale + Caddy Reverse Proxy โดยไม่ต้องเปิดพอร์ตเราเตอร์บ้านตรงๆ</li>
+      </ol>
+    </div>
+    <div class="modal-sec" style="margin-bottom:0;">
+      <h3>3. เส้นทางข้อมูล (Local AI 100%)</h3>
+      <div class="flow-strip">
+        <span class="flow-node">เบราว์เซอร์ (HTTPS)</span><span class="flow-arrow">→</span>
+        <span class="flow-node">Caddy Proxy</span><span class="flow-arrow">→</span>
+        <span class="flow-node">Tailscale VPN</span><span class="flow-arrow">→</span>
+        <span class="flow-node">PC ลุงจืด (RTX 5060 Ti + RAM 96GB)</span><span class="flow-arrow">→</span>
+        <span class="flow-node">Basalt v0.10.0</span><span class="flow-arrow">→</span>
+        <span class="flow-node">สตรีมคำตอบกลับ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="api-modal" role="dialog" aria-modal="true" aria-labelledby="api-title">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="api-title">Public API (OpenAI-Compatible · Sandbox)</h2>
+      <button type="button" class="modal-close" id="close-api" aria-label="ปิด">×</button>
+    </div>
+    <div class="modal-sec">
+      <div class="api-kv">
+        <div class="modal-item"><strong>Base URL</strong><span>https://ai101.bcsmethai.com/v1</span></div>
+        <div class="modal-item"><strong>Model</strong><span>Qwen4-35B-A3B</span></div>
+        <div class="modal-item"><strong>API Key</strong><span>ไม่ต้องใช้ (ใส่ <code>demo</code> ได้)</span></div>
+      </div>
+      <div class="modal-item" style="margin-bottom:8px;">
+        <strong>Endpoints &amp; ขีดจำกัด Sandbox</strong>
+        <span><code>GET /v1/models</code> · <code>POST /v1/chat/completions</code> (รองรับ <code>stream: true/false</code> และ Vision <code>data:image/*;base64</code>) · จำกัด 12 ครั้ง/นาที/IP · ระบบคิว FIFO รอสูงสุด 12 งาน (2 งาน/IP) · <code>max_tokens ≤ 8192</code> · บล็อก image URL ภายนอก/<code>file://</code></span>
+      </div>
+    </div>
+    <div class="modal-sec" style="margin-bottom:0;">
+      <h3>ตัวอย่างการเรียกใช้งาน</h3>
+      <div class="api-tabs" id="api-tabs">
+        <button type="button" class="api-tab active" data-api-tab="curl">cURL</button>
+        <button type="button" class="api-tab" data-api-tab="python">Python (OpenAI SDK)</button>
+        <button type="button" class="api-tab" data-api-tab="js">JavaScript / Node.js</button>
+        <button type="button" class="api-tab" data-api-tab="vision">Vision (ส่งรูป)</button>
+      </div>
+      <div class="api-code-panel active" data-api-panel="curl">
+        <div class="code-wrap">
+          <div class="code-head"><span>bash</span><button type="button" class="copy-btn api-copy" data-target="code-curl">คัดลอก</button></div>
+          <pre id="code-curl">curl https://ai101.bcsmethai.com/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "Qwen4-35B-A3B",
+    "messages": [{"role": "user", "content": "สวัสดีครับ แนะนำตัวสั้นๆ"}],
+    "max_tokens": 256,
+    "temperature": 0.2,
+    "reasoning_effort": "low",
+    "stream": false
+  }'</pre>
+        </div>
+      </div>
+      <div class="api-code-panel" data-api-panel="python">
+        <div class="code-wrap">
+          <div class="code-head"><span>python</span><button type="button" class="copy-btn api-copy" data-target="code-py">คัดลอก</button></div>
+          <pre id="code-py">from openai import OpenAI
+
+client = OpenAI(
+    base_url="https://ai101.bcsmethai.com/v1",
+    api_key="demo",
+)
+
+resp = client.chat.completions.create(
+    model="Qwen4-35B-A3B",
+    messages=[{"role": "user", "content": "เขียน SQL สรุปยอดขายรายเดือน PostgreSQL"}],
+    max_tokens=512,
+    temperature=0.2,
+)
+print(resp.choices[0].message.content)</pre>
+        </div>
+      </div>
+      <div class="api-code-panel" data-api-panel="js">
+        <div class="code-wrap">
+          <div class="code-head"><span>javascript</span><button type="button" class="copy-btn api-copy" data-target="code-js">คัดลอก</button></div>
+          <pre id="code-js">const res = await fetch("https://ai101.bcsmethai.com/v1/chat/completions", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    model: "Qwen4-35B-A3B",
+    messages: [{ role: "user", content: "คำนวณ VAT 7% จาก 10,000 บาท" }],
+    max_tokens: 256,
+    stream: false,
+  }),
+});
+const data = await res.json();
+console.log(data.choices[0].message.content);</pre>
+        </div>
+      </div>
+      <div class="api-code-panel" data-api-panel="vision">
+        <div class="code-wrap">
+          <div class="code-head"><span>json</span><button type="button" class="copy-btn api-copy" data-target="code-vision">คัดลอก</button></div>
+          <pre id="code-vision">{
+  "model": "Qwen4-35B-A3B",
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        { "type": "image_url", "image_url": { "url": "data:image/jpeg;base64,&lt;BASE64&gt;" } },
+        { "type": "text", "text": "ในรูปนี้มีข้อความหรือตัวเลขอะไรบ้าง" }
+      ]
+    }
+  ],
+  "max_tokens": 256,
+  "stream": false
+}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PRESETS = {
+    // hard
+    logic: "แก้ปริศนาตรรกะนี้พร้อมพิสูจน์ทีละขั้นและสรุปเป็นตาราง Markdown:\nมีทีม 5 คน (กิตติ, นิด, ปอ, มาย, อาร์ม) นั่งเรียง 1-5 จากซ้ายไปขวา ทำงาน 5 แผนก (บัญชี, คลัง, ขาย, ไอที, จัดซื้อ) และดื่มเครื่องดื่ม 5 ชนิด (กาแฟ, ชาเขียว, โกโก้, น้ำส้ม, น้ำเปล่า):\n1. คนที่อยู่แผนกบัญชีนั่งช่อง 1 และไม่ดื่มกาแฟ\n2. นิดดื่มชาเขียวและนั่งติดกับคนที่อยู่แผนกไอที (อยู่ทางขวาของไอที)\n3. ปอนั่งช่องตรงกลาง (3) และอยู่แผนกขาย\n4. คนที่ดื่มโกโก้นั่งช่อง 5 และไม่ใช่กิตติ\n5. อาร์มอยู่แผนกคลังและดื่มน้ำส้ม ไม่นั่งช่อง 2\n6. กิตติไม่ได้ดื่มน้ำเปล่าและไม่ได้อยู่แผนกบัญชี\nจงหาว่าใครนั่งช่องไหน แผนกอะไร ดื่มอะไร (ตรวจสอบทุกเงื่อนไขให้ครบ)",
+    bayes: "โรงงานผลิตชิ้นส่วนอิเล็กทรอนิกส์ มีอัตราของเสียจริง 2% เครื่องตรวจ QC มีความไว (จับของเสียได้) 95% และความแม่นยำ (ผ่านของดีได้) 92%\n- ค่าตรวจ 10 บาท/ชิ้น\n- ถ้าปล่อยของเสียหลุดถึงลูกค้า เสียหาย 800 บาท/ชิ้น\n- ถ้าเครื่องแจ้งเสียแล้วทิ้งของดี เสียหาย 150 บาท/ชิ้น\nให้คำนวณด้วยทฤษฎี Bayes ทีละขั้นว่า:\n1. เมื่อเครื่องแจ้ง 'เสีย' โอกาสที่จะเป็นของเสียจริงคือกี่ %?\n2. Expected Cost ต่อชิ้นเมื่อ 'เชื่อเครื่องทิ้งทันที' เทียบกับ 'ส่งคนตรวจซ้ำ (ค่าแรง 30 บาท/ชิ้น แม่นยำ 100%)'\n3. สรุปเป็นตารางเปรียบเทียบและฟันธงแนวทางที่คุ้มที่สุด",
+    sec_audit: "จงจับผิดช่องโหว่ความปลอดภัยและบั๊กทั้งหมดในโค้ดโอนเงิน Node.js + PostgreSQL นี้ (อย่างน้อย 4 จุดสำคัญ: SQL Injection, Race Condition / TOCTOU, Floating Point เงิน, Idempotency/Transaction) อธิบายผลกระทบและเขียนโค้ด TypeScript ที่ปลอดภัยแก้ไขครบทุกจุด:\n```js\napp.post('/transfer', async (req, res) => {\n  const { fromId, toId, amount } = req.body;\n  const acc = await db.query(`SELECT balance FROM accounts WHERE id = '${fromId}'`);\n  const bal = parseFloat(acc.rows[0].balance);\n  const amt = parseFloat(amount);\n  if (bal >= amt) {\n    await db.query(`UPDATE accounts SET balance = ${bal - amt} WHERE id = '${fromId}'`);\n    await db.query(`UPDATE accounts SET balance = balance + ${amt} WHERE id = '${toId}'`);\n    res.json({ ok: true, remain: bal - amt });\n  } else {\n    res.status(400).json({ error: 'Insufficient balance' });\n  }\n});\n```",
+    vrp: "โจทย์จัดเส้นทางรถส่งของ (VRP) มีคลังสินค้า D และลูกค้า 5 จุด (A, B, C, D1, E) รถส่งของ 2 คัน คันละจุสูงสุด 10 กล่อง:\n- ความต้องการ (กล่อง): A=4, B=3, C=5, D1=2, E=4\n- เวลาที่เปิดรับ (Time Window): A=08:00-10:00, B=08:00-12:00, C=09:00-11:00, D1=10:00-13:00, E=08:30-11:30 (ออกเดินทาง 08:00, วิ่งเฉลี่ย 1 นาที/กม., ส่งจุดละ 15 นาที)\n- ระยะทาง (กม.) สมมาตร: D-A=12, D-B=20, D-C=15, D-D1=25, D-E=10, A-B=10, A-C=18, A-D1=28, A-E=8, B-C=12, B-D1=10, B-E=16, C-D1=14, C-E=22, D1-E=30\nจงจัดเส้นทาง 2 คันให้ไม่เกินความจุ ทัน Time Window ทุกจุด และระยะทางรวมสั้นที่สุด พร้อมตารางเวลาเข้า-ออกทีละจุด",
+    game_theory: "ร้านค้าส่งวัสดุก่อสร้าง 2 เจ้า (เรา vs คู่แข่ง) แข่งกันในจังหวัดเดียวกัน:\nPayoff Matrix (กำไรสุทธิหน่วย: ล้านบาท/ไตรมาส — คู่แรกคือเรา, คู่หลังคือคู่แข่ง):\n- ทั้งคู่คงราคา: (12, 12)\n- เราลดราคา 10% / คู่แข่งคงราคา: (16, 5)\n- เราคงราคา / คู่แข่งลดราคา 10%: (5, 16)\n- ทั้งคู่ลดราคา 10%: (7, 7)\nให้วิเคราะห์:\n1. หา Dominant Strategy และ Nash Equilibrium พร้อมอธิบายเหตุผล\n2. ถ้าแข่งขันซ้ำทุกไตรมาส (Repeated Game) ควรใช้กลยุทธ์อะไรไม่ให้ตกหลุมสงครามราคา\n3. เสนอ 3 มาตรการที่ไม่ใช่การตัดราคาตรงๆ พร้อมตารางเปรียบเทียบผลกระทบ",
+    med_case: "กรณีศึกษาเภสัชกรรม/การแพทย์ (สำหรับทดสอบการให้เหตุผลของ AI พร้อมระบุคำเตือนให้พบแพทย์จริง):\nผู้ป่วยชายอายุ 72 ปี เป็นเบาหวานชนิดที่ 2, ความดันโลหิตสูง, ไตเสื่อมระยะ 3a (eGFR 48) และหัวใจเต้นผิดจังหวะ (AF) กินยาประจำ: Metformin 1000mg วันละ 2 ครั้ง, Warfarin 3mg วันละครั้ง, Enalapril 10mg วันละครั้ง\nเมื่อวานปวดเข่าเลยซื้อ Ibuprofen 400mg กินเอง 3 มื้อ วันนี้มีอาการคลื่นไส้ อ่อนเพลียมาก อุจจาระสีดำ และมีจ้ำเลือดที่แขน\nให้วิเคราะห์:\n1. ปฏิกิริยาระหว่างยา (Drug Interactions) และความเสี่ยงต่อไต/เลือดออกทีละคู่\n2. สัญญาณอันตรายฉุกเฉิน (Red Flags) ที่ต้องรีบไป ER ทันที\n3. สรุปเป็นตาราง Markdown และระบุข้อจำกัดว่าไม่ใช่คำวินิจฉัยแทนแพทย์",
+
+    // biz
+    cashflow: "บริษัทค้าส่ง SME มียอดขายโต 35% YoY (120 ล้านบาท/ปี, ต้นทุนขาย 78% = 93.6 ล้านบาท) กำไรสุทธิ 8% แต่เงินสดขาดมือทุกเดือน ข้อมูลเฉลี่ย: ลูกหนี้ (AR) 60 วัน, สินค้าคงคลัง (DIO) 45 วัน, เจ้าหนี้ (AP) 15 วัน\nให้คำนวณ:\n1. วงจรเงินสด (Cash Conversion Cycle) และเงินทุนหมุนเวียนที่ถูกดูดจม (ใช้ 365 วัน)\n2. สาเหตุหลักที่กำไรดีแต่ไม่มีเงินสด\n3. แผนกู้เงินสด 30 / 60 / 90 วัน พร้อมตัวเลขผลกระทบเป็นตาราง Markdown สวยๆ",
+    vat: "อธิบายหลักการคำนวณภาษีมูลค่าเพิ่ม (VAT 7%) สำหรับใบกำกับภาษีขายและใบลดหนี้ พร้อมตัวอย่างตัวเลขสั้นๆ 1 ตัวอย่าง เป็นตาราง Markdown ภาษาไทยเข้าใจง่าย",
+    wht: "ฝ่ายบัญชีต้องจ่ายเงินผู้ขาย 5 รายในเดือนเดียวกัน (ยอดก่อน VAT ทั้งหมด — ให้สมมติผู้ขายที่จด VAT บวก VAT 7% แยกชัดเจน):\n1. ค่าเช่าโกดังเก็บของ (นิติบุคคล) 50,000 บาท\n2. ค่าขนส่งสินค้า (นิติบุคคลขนส่งโดยตรง) 12,000 บาท\n3. ค่าโฆษณาออนไลน์ (นิติบุคคล) 30,000 บาท\n4. ค่าจ้างเขียนโปรแกรมระบบ ERP (บุคคลธรรมดา) 40,000 บาท\n5. ซื้อเครื่องจักรพร้อมติดตั้งแยกบิลไม่ได้ (นิติบุคคล) 100,000 บาท\nให้สรุปเป็นตาราง Markdown: อัตราหัก ณ ที่จ่าย (WHT), แบบฟอร์ม (ภ.ง.ด.3/53), VAT 7%, ยอดเงินโอนสุทธิ และลงบัญชีเดบิต-เครดิตครบทุกบรรทัด (ยึดหลักประมวลรัษฎากรไทย พร้อมเตือนตรวจสอบประกาศล่าสุด)",
+    contract: "ช่วยตรวจจุดเสี่ยงทางกฎหมายและเขียนร่างข้อสัญญาใหม่ที่เป็นธรรมสำหรับสัญญาจ้างพัฒนาซอฟต์แวร์ (ฝั่งผู้ว่าจ้าง SME ไทย) จากข้อความร่างเดิม 4 ข้อนี้:\n1. 'ผู้รับจ้างเป็นเจ้าของลิขสิทธิ์และซอร์สโค้ดทั้งหมด ผู้ว่าจ้างมีสิทธิ์ใช้งานเท่านั้น'\n2. 'การชำระเงินงวดสุดท้าย 50% จ่ายเมื่อส่งมอบไฟล์ ไม่ขึ้นกับผลทดสอบ UAT'\n3. 'ผู้รับจ้างไม่ต้องรับผิดชอบความเสียหายใดๆ หากข้อมูลรั่วไหลหรือระบบล่ม'\n4. 'หากผู้ว่าจ้างต้องการแก้ฟังก์ชันแม้เล็กน้อย คิดค่าใช้จ่ายขั้นต่ำครั้งละ 50,000 บาท'\nสรุปจุดเสียเปรียบทีละข้อเป็นตาราง พร้อมร่างข้อแก้ไขที่สมดุล (ระบุว่าไม่ใช่คำปรึกษากฎหมายแทนทนาย)",
+    breakeven: "ประเมินความเป็นไปได้เปิดร้านกาแฟขนาดกลาง:\n- งบลงทุนเริ่มต้น (CAPEX): 1,200,000 บาท (ค่าตกแต่ง, เครื่องชง, เฟอร์นิเจอร์)\n- ต้นทุนคงที่/เดือน: ค่าเช่า 45,000 + ค่าแรง 3 คน 54,000 + ค่าน้ำไฟเน็ต/เสื่อม 21,000 บาท\n- ราคาขายเฉลี่ย: 75 บาท/แก้ว, ต้นทุนผันแปร (เมล็ด, นม, แก้ว, น้ำแข็ง): 27 บาท/แก้ว\n- เปิดขาย 30 วัน/เดือน\nให้คำนวณ:\n1. กำไรส่วนเกิน (Contribution Margin) ต่อแก้วและ %\n2. จุดคุ้มทุน (แก้ว/เดือน และ แก้ว/วัน) และยอดขายคุ้มทุน/เดือน\n3. ตาราง Sensitivity วิเคราะห์กำไรและระยะเวลาคืนทุน (Payback) ที่ยอดขาย -20%, ฐาน (180 แก้ว/วัน), +20%",
+    thai: "ช่วยร่างข้อความแจ้งเตือนลูกค้า SME ไทยอย่างสุภาพเรื่องใบแจ้งหนี้ใกล้ครบกำหนดชำระภายใน 3 วัน พร้อมช่องทางชำระเงินและความชัดเจนในการติดต่อกลับ",
+
+    // tech
+    arch: "ออกแบบสถาปัตยกรรมระบบ POS + สต็อกแบบ Offline-First สำหรับร้านค้าปลีก 500 สาขา ที่ต้องทำงานได้แม้เน็ตหลุด และป้องกันการขายเกินสต็อก (Overselling) เมื่อสินค้าถูกสั่งทั้งหน้าร้านและออนไลน์พร้อมกัน\nให้สรุป:\n1. โครงสร้างข้อมูลและ Sync Flow (CRDT/Event Log/Idempotency)\n2. กลยุทธ์กัน Overselling ระหว่าง Online กับสาขา\n3. ตารางเปรียบเทียบ Trade-off ของ 3 แนวทาง (Pessimistic Lock / Soft Reservation / Branch Allocation)",
+    erp: "เขียนฟังก์ชัน TypeScript โดยใช้ pg (parameterized SQL) และ Decimal.js สำหรับบันทึกใบสำคัญรายวันบัญชีคู่ (Double-Entry Journal) ภายใน PostgreSQL transaction โดยตรวจสอบเดบิต = เครดิต, ห้ามค่าติดลบ/ศูนย์ และรองรับ idempotency key ตอบสั้นกระชับพร้อมโค้ดที่ใช้งานได้จริง",
+    sql: "ช่วยปรับจูน query PostgreSQL ที่ JOIN ตาราง sales_invoice (10 ล้านแถว) กับ sales_invoice_line (40 ล้านแถว) เพื่อสรุปยอดขายรายเดือนย้อนหลัง 12 เดือน พร้อมแนะนำ index ที่เหมาะสมและวิธีใช้ EXPLAIN ANALYZE",
+    refactor: "Refactor โค้ด Legacy JavaScript ที่ช้าและเกิด N+1 Query นี้ให้เป็น TypeScript สมัยใหม่ (async/await, ใช้ CTE/batch SQL แบบ parameterized, error handling ชัดเจน) พร้อมเขียนตัวอย่าง Unit Test (Vitest/Jest) 3 กรณี:\n```js\nfunction getCustomerTotals(cb) {\n  db.query('SELECT id, name FROM customers', (err, custs) => {\n    if (err) return cb(err);\n    let out = [], done = 0;\n    custs.rows.forEach((c) => {\n      db.query(\"SELECT SUM(total) s FROM orders WHERE customer_id = \" + c.id, (e, r) => {\n        out.push({ id: c.id, name: c.name, sum: Number(r.rows[0].s || 0) });\n        if (++done === custs.rows.length) cb(null, out);\n      });\n    });\n  });\n}\n```",
+    json: "ส่งกลับเฉพาะ JSON ที่ถูกต้อง (ไม่ต้องมี markdown fence หรือคำอธิบายเพิ่ม) สรุปรายการสินค้า 3 รายการต่อไปนี้ พร้อม subtotal, vat_7 และ grand_total เป็น string ทศนิยม 2 ตำแหน่ง:\n1. SKU-A01 qty 3 unit_price 1250.50\n2. SKU-B02 qty 5 unit_price 499.00\n3. SKU-C03 qty 2 unit_price 875.25",
+
+    // html
+    html_dash: "สร้างรายงานแดชบอร์ดสรุปยอดขาย Q4/2026 สำหรับผู้บริหาร SME ไทย เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS แบบย่อสะอาดตา + SVG/CSS bar chart ไม่มี CDN ภายนอก) ภายในบล็อก ```html โดยใส่:\n- การ์ด KPI 4 ใบ (ยอดขายรวม 14.8 ล้านบาท, VAT 7% 1.04 ล้านบาท, กำไรขั้นต้น 32.4%, ออเดอร์ 4,280)\n- กราฟแท่งเปรียบเทียบยอดขาย 3 เดือน (ต.ค. 4.2M / พ.ย. 4.9M / ธ.ค. 5.7M)\n- ตารางสินค้าขายดี 4 อันดับ พร้อมสัดส่วน %\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_calc: "สร้างแอปคำนวณภาษีมูลค่าเพิ่ม VAT 7% และภาษีหัก ณ ที่จ่าย (WHT) สำหรับ SME ไทย เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS ธีมสว่างสวยงาม ไม่มี CDN ภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ช่องกรอกจำนวนเงิน + ปุ่มสลับโหมด (ราคายังไม่รวม VAT / ราคารวม VAT แล้ว)\n- ตัวเลือกอัตรา WHT (0%, 1%, 2%, 3%, 5%)\n- คำนวณสดแบบเรียลไทม์ แสดงมูลค่าก่อน VAT, VAT 7%, ยอดรวม VAT, หัก ณ ที่จ่าย และยอดโอนสุทธิ พร้อมปุ่มคัดลอกสรุป\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_game: "สร้างเกมงู (Snake Game) เล่นได้จริงด้วย HTML5 Canvas เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ปุ่มเริ่มเกม/เล่นใหม่, คะแนนปัจจุบัน, สถิติสูงสุด (localStorage) และตัวเลือกระดับความเร็ว\n- ควบคุมได้ทั้งปุ่มลูกศร/WASD บนคีย์บอร์ด และปุ่มกดบนหน้าจอสำหรับมือถือ\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_frog: "สร้างเกมกบข้ามถนนด้วย HTML5 Canvas เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- กบเริ่มที่ขอบล่าง กระโดดทีละช่องข้ามถนน 6 เลนที่มีรถวิ่งคนละทิศคนละความเร็ว ไปให้ถึงฝั่งบน\n- โดนรถชนเสีย 1 ชีวิต (มี 3 ชีวิต) ถึงฝั่งได้คะแนนแล้วขึ้นด่านใหม่ที่รถเร็วขึ้น แสดงคะแนน/ชีวิต/ด่าน และสถิติสูงสุด (localStorage)\n- ปุ่มเริ่มเกม/เล่นใหม่ ควบคุมได้ทั้งปุ่มลูกศร/WASD บนคีย์บอร์ด และปุ่มกดบนหน้าจอสำหรับมือถือ\nหมายเหตุ: ประกาศตัวแปรทุกตัวพร้อมค่าเริ่มต้น (array ให้เป็น [] ตั้งแต่ประกาศ) และตั้งค่าเกมให้เสร็จก่อนวาดเฟรมแรก เพื่อไม่ให้เกิด error ตอนเปิด และเขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_brick: "สร้างเกมตีลูกบอลทุบอิฐด้วย HTML5 Canvas เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ไม้ตีอยู่ด้านล่าง ลูกบอลเด้งไปทุบอิฐหลายแถวหลายสีด้านบน มุมสะท้อนเปลี่ยนตามจุดที่ลูกโดนไม้ตี\n- มี 3 ชีวิต ทุบอิฐหมดขึ้นด่านใหม่ที่ลูกเร็วขึ้น แสดงคะแนน/ชีวิต/ด่าน และสถิติสูงสุด (localStorage)\n- ปุ่มเริ่มเกม/เล่นใหม่ ควบคุมได้ทั้งปุ่มลูกศรซ้าย-ขวา เมาส์ และลากนิ้วบนมือถือ\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_pong: "สร้างเกมปิงปองตีโต้ ผู้เล่นแข่งกับคอมพิวเตอร์ ด้วย HTML5 Canvas เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ไม้ตีสองฝั่งซ้าย-ขวา ลูกเร็วขึ้นทุกครั้งที่ตีโต้ ใครได้ 7 แต้มก่อนเป็นผู้ชนะ\n- เลือกระดับความเก่งของคอมได้ 3 ระดับ แสดงแต้มสองฝั่งและข้อความผู้ชนะ\n- ปุ่มเริ่มเกม/เล่นใหม่ ควบคุมได้ทั้งปุ่มลูกศรขึ้น-ลง/W-S เมาส์ และลากนิ้วบนมือถือ\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_shooter: "สร้างเกมยานอวกาศยิงอุกกาบาตด้วย HTML5 Canvas เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ยานอยู่ด้านล่าง เลื่อนซ้าย-ขวาและยิงกระสุนใส่อุกกาบาตที่ตกลงมา อุกกาบาตตกเร็วและถี่ขึ้นตามเวลา\n- อุกกาบาตชนยานหรือหลุดถึงพื้นเสีย 1 ชีวิต (มี 3 ชีวิต) แสดงคะแนน/ชีวิต และสถิติสูงสุด (localStorage)\n- ปุ่มเริ่มเกม/เล่นใหม่ ควบคุมได้ทั้งปุ่มลูกศร + Spacebar บนคีย์บอร์ด และปุ่มกดบนหน้าจอสำหรับมือถือ\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_mole: "สร้างเกมตีตัวตุ่น เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- หลุม 3x3 ช่อง ตัวตุ่น (ใช้อีโมจิ) โผล่สุ่มทีละหลุม คลิกหรือแตะให้ทันเพื่อได้คะแนน ยิ่งนานยิ่งโผล่เร็ว\n- จับเวลา 30 วินาทีต่อรอบ แสดงคะแนน เวลาที่เหลือ และสถิติสูงสุด (localStorage)\n- ปุ่มเริ่มเกม/เล่นใหม่ ใช้ได้ทั้งเมาส์และนิ้วบนมือถือ\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_memory: "สร้างเกมจับคู่เปิดไพ่ฝึกความจำ เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ไพ่ 4x4 ใบ (8 คู่ ใช้อีโมจิผลไม้) คว่ำอยู่ เปิดทีละ 2 ใบ ตรงกันเปิดค้างไว้ ไม่ตรงพลิกกลับ มีแอนิเมชันพลิกไพ่\n- นับจำนวนครั้งที่เปิดและจับเวลา จบเกมแสดงผลและเก็บสถิติที่ดีที่สุด (localStorage)\n- ปุ่มเริ่มเกม/สับไพ่ใหม่ ใช้ได้ทั้งเมาส์และนิ้วบนมือถือ\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_ox: "สร้างเกม OX (ตาราง 3x3) ผู้เล่นแข่งกับคอมพิวเตอร์ เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ผู้เล่นเป็น X คอมเป็น O เลือกระดับได้ 2 แบบ: ง่าย (สุ่ม) และยาก (คิดด้วย minimax ไม่มีวันแพ้)\n- ไฮไลต์แนวที่ชนะ แสดงผลชนะ/แพ้/เสมอ และนับสถิติสะสม (localStorage)\n- ปุ่มเริ่มตาใหม่ ใช้ได้ทั้งเมาส์และนิ้วบนมือถือ\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว",
+    html_mines: "สร้างเกมกวาดทุ่นระเบิด เล่นได้จริง เป็นไฟล์ HTML เดียวแบบกระชับ self-contained (inline CSS + JS สวยสะอาดตา ไม่มี CDN ภายนอก ไม่ใช้ไฟล์รูป/เสียงภายนอก) ภายในบล็อก ```html โดยให้มี:\n- ตาราง 9x9 ช่อง ซ่อนระเบิด 10 ลูก คลิกเปิดช่อง ตัวเลขบอกจำนวนระเบิดรอบข้าง ช่องว่างเปิดต่อเนื่องอัตโนมัติ และคลิกแรกต้องไม่โดนระเบิด\n- ปักธงได้ด้วยคลิกขวา หรือปุ่มสลับโหมดปักธงสำหรับมือถือ แสดงจำนวนธงที่เหลือ จับเวลา และเวลาที่ดีที่สุด (localStorage)\n- ปุ่มเริ่มเกมใหม่ แสดงข้อความเมื่อชนะหรือโดนระเบิด\nหมายเหตุ: เขียนกระชับเพื่อให้จบครบทั้งไฟล์ภายในบล็อก ```html เดียว"
+  };
+
+  const state = {
+    history: [],
+    attachments: [],
+    abort: null,
+    modelId: "",
+    streaming: false,
+    statsTimer: null,
+    uploading: false,
+  };
+
+  const el = (id) => document.getElementById(id);
+  const messagesEl = el("messages");
+  const emptyEl = el("empty-state");
+  const promptEl = el("prompt");
+  const sendBtn = el("send-btn");
+  const stopBtn = el("stop-btn");
+  const attachBtn = el("attach-btn");
+  const fileInput = el("file-input");
+  const attBar = el("attachments");
+  const dropZone = el("drop-zone");
+  const tempEl = el("temp");
+  const tempValEl = el("temp-val");
+  const themeBtn = el("theme-toggle");
+  const statsBtn = el("stats-toggle");
+  const layoutEl = el("layout");
+
+  function applyTheme(theme) {
+    if (theme === "light") {
+      document.documentElement.setAttribute("data-theme", "light");
+      themeBtn.textContent = "โหมดมืด";
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      themeBtn.textContent = "โหมดสว่าง";
+    }
+    try { localStorage.setItem("basalt_theme_v2", theme); } catch {}
+  }
+
+  applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+
+  const aboutModal = el("about-modal");
+  const openAbout = () => aboutModal.classList.add("open");
+  const closeAbout = () => aboutModal.classList.remove("open");
+  el("about-toggle").addEventListener("click", openAbout);
+  const inlineAbout = el("open-about-inline");
+  if (inlineAbout) inlineAbout.addEventListener("click", openAbout);
+  el("close-about").addEventListener("click", closeAbout);
+  aboutModal.addEventListener("click", (e) => { if (e.target === aboutModal) closeAbout(); });
+
+  const apiModal = el("api-modal");
+  const openApi = () => apiModal.classList.add("open");
+  const closeApi = () => apiModal.classList.remove("open");
+  el("api-toggle").addEventListener("click", openApi);
+  const inlineApi = el("open-api-inline");
+  if (inlineApi) inlineApi.addEventListener("click", openApi);
+  el("close-api").addEventListener("click", closeApi);
+  apiModal.addEventListener("click", (e) => { if (e.target === apiModal) closeApi(); });
+
+  document.querySelectorAll(".api-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const k = tab.dataset.apiTab;
+      document.querySelectorAll(".api-tab").forEach((t) => t.classList.toggle("active", t === tab));
+      document.querySelectorAll(".api-code-panel").forEach((p) => p.classList.toggle("active", p.dataset.apiPanel === k));
+    });
+  });
+  document.querySelectorAll(".api-copy").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      const target = el(btn.dataset.target);
+      if (!target) return;
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        btn.textContent = "คัดลอกแล้ว";
+        setTimeout(() => (btn.textContent = "คัดลอก"), 1200);
+      } catch {}
+    });
+  });
+
+  let lastRandomKey = "";
+  const randBtn = el("random-preset-btn");
+  if (randBtn) {
+    randBtn.addEventListener("click", () => {
+      if (sendBtn.disabled || !presetBtns.length) return;
+      const visible = presetBtns.filter((b) => !b.classList.contains("hidden"));
+      const pool = visible.length > 1 ? visible : presetBtns;
+      let pick = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && pick.dataset.preset === lastRandomKey) {
+        pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+      }
+      lastRandomKey = pick.dataset.preset;
+      presetBtns.forEach((b) => b.classList.remove("rolled"));
+      pick.classList.add("rolled");
+      pick.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      pick.click();
+    });
+  }
+
+  // ---- เต็มจอสำหรับ HTML Preview ----
+  // สั่งเต็มจอที่กล่องครอบ (.code-wrap) ของหน้าเรา ไม่ใช่จากใน iframe จึงไม่ต้องเพิ่มสิทธิ์ให้ sandbox
+  const fullscreenEl = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+
+  function setFullscreen(wrap, on) {
+    wrap.classList.toggle("is-fs", on);
+    const btn = wrap.querySelector(".fs-btn");
+    if (btn) btn.textContent = on ? "ออกเต็มจอ" : "เต็มจอ";
+    // โฟกัสเข้า iframe ให้เกม/หน้าที่ใช้คีย์บอร์ดเล่นได้ทันที
+    if (on) wrap.querySelector("iframe")?.focus();
+  }
+
+  function toggleFullscreen(wrap) {
+    const on = !wrap.classList.contains("is-fs");
+    // ขยายเต็มหน้าต่างก่อนเสมอ (ได้ทุกเบราว์เซอร์ รวม iPhone และเบราว์เซอร์ในแอป) แล้วค่อยขอ Fullscreen API
+    // เพื่อซ่อนแถบเบราว์เซอร์เพิ่ม — เบราว์เซอร์ไหนไม่รองรับ/ปฏิเสธ ก็ยังเต็มหน้าต่างอยู่
+    setFullscreen(wrap, on);
+    try {
+      if (on) {
+        const request = wrap.requestFullscreen || wrap.webkitRequestFullscreen;
+        const pending = request && request.call(wrap);
+        if (pending && pending.catch) pending.catch(() => {});
+      } else if (fullscreenEl()) {
+        const pending = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+        if (pending && pending.catch) pending.catch(() => {});
+      }
+    } catch {}
+  }
+
+  // ออกจาก Fullscreen ของเบราว์เซอร์ (เช่นกด Esc) -> คืนกล่องกลับขนาดเดิมด้วย
+  function onFullscreenChange() {
+    if (fullscreenEl()) return;
+    document.querySelectorAll(".code-wrap.is-fs").forEach((w) => setFullscreen(w, false));
+  }
+
+  document.addEventListener("fullscreenchange", onFullscreenChange);
+  document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+  const expBd = el("expand-backdrop");
+  if (expBd) {
+    expBd.addEventListener("click", () => {
+      document.querySelectorAll(".code-wrap.expanded").forEach((w) => {
+        w.classList.remove("expanded");
+        const eb = w.querySelector(".expand-btn");
+        if (eb) eb.textContent = "ขยาย";
+      });
+      expBd.classList.remove("open");
+    });
+  }
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeAbout(); closeApi();
+      document.querySelectorAll(".code-wrap.expanded").forEach((w) => {
+        w.classList.remove("expanded");
+        const eb = w.querySelector(".expand-btn");
+        if (eb) eb.textContent = "ขยาย";
+      });
+      const bd = el("expand-backdrop");
+      if (bd) bd.classList.remove("open");
+      document.querySelectorAll(".code-wrap.is-fs").forEach((w) => setFullscreen(w, false));
+    }
+  });
+
+  themeBtn.addEventListener("click", () => {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light");
+  });
+
+  // จอ <=1180px แผงสถิติเป็นแผ่นลอยทับแชท จึงเริ่มแบบปิดไว้ (กดปุ่ม "สถิติการทำงาน" เพื่อเปิดดู)
+  if (window.matchMedia("(max-width: 1180px)").matches) {
+    layoutEl.classList.add("hide-stats");
+    statsBtn.classList.remove("active");
+  }
+
+  statsBtn.addEventListener("click", () => {
+    const hidden = layoutEl.classList.toggle("hide-stats");
+    statsBtn.classList.toggle("active", !hidden);
+  });
+
+  tempEl.addEventListener("input", () => {
+    tempValEl.textContent = Number(tempEl.value).toFixed(2);
+  });
+
+  promptEl.addEventListener("input", () => {
+    promptEl.style.height = "auto";
+    promptEl.style.height = Math.min(promptEl.scrollHeight, 180) + "px";
+  });
+
+  promptEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (!sendBtn.disabled) sendMessage();
+    }
+  });
+
+  // Upload button + drag-drop + Ctrl+V image paste
+  attachBtn.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files && fileInput.files.length) handleFiles(Array.from(fileInput.files));
+    fileInput.value = "";
+  });
+
+  ["dragenter", "dragover"].forEach((evt) => {
+    dropZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add("drag-over");
+    });
+  });
+  ["dragleave", "drop"].forEach((evt) => {
+    dropZone.addEventListener(evt, (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (evt === "drop" || !dropZone.contains(e.relatedTarget)) {
+        dropZone.classList.remove("drag-over");
+      }
+    });
+  });
+  dropZone.addEventListener("drop", (e) => {
+    const files = Array.from(e.dataTransfer?.files || []);
+    if (files.length) handleFiles(files);
+  });
+
+  promptEl.addEventListener("paste", (e) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const files = items.filter((it) => it.kind === "file").map((it) => it.getAsFile()).filter(Boolean);
+    if (files.length) handleFiles(files);
+  });
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => resolve(String(fr.result || ""));
+      fr.onerror = () => reject(fr.error || new Error("read failed"));
+      fr.readAsDataURL(file);
+    });
+  }
+
+  async function handleFiles(files) {
+    attachBtn.disabled = true;
+    attachBtn.textContent = "กำลังอ่าน...";
+    try {
+      for (const f of files) {
+        if (f.size > 18 * 1024 * 1024) {
+          alert(`ไฟล์ ${f.name} ใหญ่เกิน 18 MB`);
+          continue;
+        }
+        const dataUrl = await fileToBase64(f);
+        const resp = await fetch("/api/extract", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: f.name || "pasted-image.png",
+            mime: f.type || "",
+            data_base64: dataUrl,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          alert(data.error || `อ่านไฟล์ ${f.name} ไม่สำเร็จ`);
+          continue;
+        }
+        state.attachments.push(data);
+        renderAttachments();
+      }
+    } catch (err) {
+      alert("อัปโหลดไฟล์ไม่สำเร็จ: " + err.message);
+    } finally {
+      attachBtn.disabled = false;
+      attachBtn.textContent = "แนบไฟล์";
+    }
+  }
+
+  function renderAttachments() {
+    attBar.innerHTML = "";
+    attBar.classList.toggle("has-items", state.attachments.length > 0);
+    state.attachments.forEach((att, idx) => {
+      const chip = document.createElement("div");
+      chip.className = "att-chip";
+      if (att.kind === "image") {
+        const img = document.createElement("img");
+        img.className = "att-thumb";
+        img.src = att.data_url;
+        img.alt = att.filename;
+        chip.appendChild(img);
+      } else {
+        const icon = document.createElement("span");
+        icon.textContent = "📄";
+        icon.style.fontSize = "16px";
+        chip.appendChild(icon);
+      }
+      const meta = document.createElement("div");
+      meta.className = "att-meta";
+      const name = document.createElement("div");
+      name.className = "att-name";
+      name.textContent = att.filename;
+      const sub = document.createElement("div");
+      sub.className = "att-sub";
+      if (att.kind === "image") {
+        sub.textContent = `รูปภาพ ${att.width}×${att.height}`;
+      } else {
+        const parts = [];
+        if (att.pages) parts.push(`${att.pages} หน้า`);
+        if (att.sheets) parts.push(`${att.sheets} ชีต`);
+        parts.push(`${Number(att.chars || 0).toLocaleString("en-US")} ตัวอักษร`);
+        if (att.truncated) parts.push("ตัดทอน");
+        sub.textContent = parts.join(" · ");
+      }
+      meta.appendChild(name);
+      meta.appendChild(sub);
+      chip.appendChild(meta);
+
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "att-rm";
+      rm.textContent = "×";
+      rm.title = "ลบไฟล์";
+      rm.addEventListener("click", () => {
+        state.attachments.splice(idx, 1);
+        renderAttachments();
+      });
+      chip.appendChild(rm);
+      attBar.appendChild(chip);
+    });
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  stopBtn.addEventListener("click", () => { if (state.abort) state.abort.abort(); });
+
+  el("clear-btn").addEventListener("click", () => {
+    if (state.abort) state.abort.abort();
+    state.history = [];
+    state.attachments = [];
+    renderAttachments();
+    messagesEl.innerHTML = "";
+    messagesEl.appendChild(emptyEl);
+    emptyEl.style.display = "block";
+  });
+
+  const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+  document.querySelectorAll(".cat-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const cat = tab.dataset.cat;
+      document.querySelectorAll(".cat-tab").forEach((t) => t.classList.toggle("active", t === tab));
+      let shown = 0;
+      presetBtns.forEach((b) => {
+        const show = cat === "all" || b.dataset.cat === cat;
+        b.classList.toggle("hidden", !show);
+        if (show) shown++;
+      });
+      const pc = el("preset-count");
+      if (pc) pc.textContent = `${shown} ข้อ`;
+    });
+  });
+
+  presetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.preset;
+      const text = PRESETS[key];
+      if (!text) return;
+      const longKeys = new Set(["wht", "sec_audit", "arch", "vrp", "contract", "med_case", "refactor"]);
+      if (key.startsWith("html_") || longKeys.has(key)) {
+        const mt = el("max-tokens");
+        if (Number(mt.value) < 8192) mt.value = "8192";
+      }
+      promptEl.value = text;
+      promptEl.dispatchEvent(new Event("input"));
+      if (!sendBtn.disabled) sendMessage();
+    });
+  });
+
+  // Safe HTML escaper for Markdown rendering
+  function escHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function inlineMd(text) {
+    let s = escHtml(text);
+    s = s.replace(/`([^`\n]+)`/g, '<code class="inline">$1</code>');
+    s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+    return s;
+  }
+
+  function renderMarkdownBlock(mdText) {
+    const lines = mdText.replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let i = 0;
+    while (i < lines.length) {
+      const line = lines[i];
+      const trim = line.trim();
+      if (!trim) { i++; continue; }
+
+      // Horizontal rule
+      if (/^---+$/.test(trim) || /^\*\*\*+$/.test(trim)) {
+        out.push("<hr />");
+        i++; continue;
+      }
+
+      // Headings
+      const hm = trim.match(/^(#{1,4})\s+(.*)$/);
+      if (hm) {
+        const lvl = hm[1].length;
+        out.push(`<h${lvl}>${inlineMd(hm[2])}</h${lvl}>`);
+        i++; continue;
+      }
+
+      // Blockquote
+      if (trim.startsWith("> ")) {
+        const q = [];
+        while (i < lines.length && lines[i].trim().startsWith("> ")) {
+          q.push(inlineMd(lines[i].trim().slice(2)));
+          i++;
+        }
+        out.push(`<blockquote>${q.join("<br />")}</blockquote>`);
+        continue;
+      }
+
+      // Markdown table
+      if (trim.includes("|") && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1])) {
+        const parseRow = (r) => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+        const headers = parseRow(line);
+        i += 2;
+        const rows = [];
+        while (i < lines.length && lines[i].trim().includes("|") && lines[i].trim() !== "") {
+          rows.push(parseRow(lines[i]));
+          i++;
+        }
+        let tbl = '<div class="tbl-wrap"><table class="md-tbl"><thead><tr>';
+        headers.forEach((h) => { tbl += `<th>${inlineMd(h)}</th>`; });
+        tbl += "</tr></thead><tbody>";
+        rows.forEach((r) => {
+          tbl += "<tr>";
+          for (let c = 0; c < headers.length; c++) {
+            tbl += `<td>${inlineMd(r[c] ?? "")}</td>`;
+          }
+          tbl += "</tr>";
+        });
+        tbl += "</tbody></table></div>";
+        out.push(tbl);
+        continue;
+      }
+
+      // Unordered list
+      if (/^[-*•]\s+/.test(trim)) {
+        const items = [];
+        while (i < lines.length && /^[-*•]\s+/.test(lines[i].trim())) {
+          items.push(`<li>${inlineMd(lines[i].trim().replace(/^[-*•]\s+/, ""))}</li>`);
+          i++;
+        }
+        out.push(`<ul>${items.join("")}</ul>`);
+        continue;
+      }
+
+      // Ordered list
+      if (/^\d+\.\s+/.test(trim)) {
+        const items = [];
+        while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+          items.push(`<li>${inlineMd(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`);
+          i++;
+        }
+        out.push(`<ol>${items.join("")}</ol>`);
+        continue;
+      }
+
+      // Paragraph
+      const pLines = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() !== "" &&
+        !/^(#{1,4}\s+|---+$|\*\*\*+$|>\s+|[-*•]\s+|\d+\.\s+)/.test(lines[i].trim()) &&
+        !(lines[i].includes("|") && i + 1 < lines.length && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[i + 1]))
+      ) {
+        pLines.push(inlineMd(lines[i]));
+        i++;
+      }
+      out.push(`<p>${pLines.join("<br />")}</p>`);
+    }
+    return out.join("");
+  }
+
+  function makeCodeOrHtmlCard(lang, code, isFinal) {
+    const wrap = document.createElement("div");
+    wrap.className = "code-wrap";
+    const head = document.createElement("div");
+    head.className = "code-head";
+    const langSpan = document.createElement("span");
+    const isHtml = lang === "html" || lang === "htm" || /^\s*(<!doctype\s+html|<html[\s>])/i.test(code);
+    langSpan.textContent = isHtml ? "HTML Preview" : (lang || "code");
+
+    const actions = document.createElement("div");
+    actions.className = "code-actions";
+
+    const pre = document.createElement("pre");
+    pre.textContent = code;
+    let iframe = null;
+
+    const HTML_SANDBOX_CSP = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; font-src data:;">';
+    const HTML_STORAGE_SHIM = '<script>(function(){function mk(){var m={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},setItem:function(k,v){m[String(k)]=String(v);},removeItem:function(k){delete m[String(k)];},clear:function(){m={};},key:function(i){return Object.keys(m)[i]||null;},get length(){return Object.keys(m).length;}};}try{void window.localStorage;}catch(e){try{Object.defineProperty(window,"localStorage",{value:mk(),configurable:true});}catch(_){}}try{void window.sessionStorage;}catch(e){try{Object.defineProperty(window,"sessionStorage",{value:mk(),configurable:true});}catch(_){}}})();<\/script>';
+    const wrapSandboxedHtml = (raw) => {
+      const inject = HTML_SANDBOX_CSP + HTML_STORAGE_SHIM;
+      if (/<head[^>]*>/i.test(raw)) return raw.replace(/<head([^>]*)>/i, `<head$1>${inject}`);
+      return `<!doctype html><html><head><meta charset="utf-8">${inject}</head><body>${raw}</body></html>`;
+    };
+
+    if (isHtml) {
+      const btnRender = document.createElement("button");
+      btnRender.type = "button";
+      btnRender.className = "tab-btn" + (isFinal ? " active" : "");
+      btnRender.textContent = "แสดงผล HTML";
+
+      const btnCode = document.createElement("button");
+      btnCode.type = "button";
+      btnCode.className = "tab-btn" + (isFinal ? "" : " active");
+      btnCode.textContent = "ดูโค้ด";
+
+      iframe = document.createElement("iframe");
+      iframe.className = "html-preview";
+      iframe.setAttribute("sandbox", "allow-scripts");
+      iframe.setAttribute("referrerpolicy", "no-referrer");
+      if (isFinal) {
+        iframe.srcdoc = wrapSandboxedHtml(code);
+        pre.style.display = "none";
+      } else {
+        iframe.style.display = "none";
+      }
+
+      btnRender.addEventListener("click", () => {
+        if (!iframe.srcdoc) iframe.srcdoc = wrapSandboxedHtml(code);
+        iframe.style.display = "block";
+        pre.style.display = "none";
+        btnRender.classList.add("active");
+        btnCode.classList.remove("active");
+      });
+      btnCode.addEventListener("click", () => {
+        iframe.style.display = "none";
+        pre.style.display = "block";
+        btnCode.classList.add("active");
+        btnRender.classList.remove("active");
+      });
+
+      actions.appendChild(btnRender);
+      actions.appendChild(btnCode);
+    }
+
+    const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
+    copyBtn.className = "copy-btn";
+    copyBtn.textContent = "คัดลอก";
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(code);
+        copyBtn.textContent = "คัดลอกแล้ว";
+        setTimeout(() => (copyBtn.textContent = "คัดลอก"), 1200);
+      } catch {}
+    });
+    if (isHtml) {
+      const expBtn = document.createElement("button");
+      expBtn.type = "button";
+      expBtn.className = "copy-btn expand-btn";
+      expBtn.textContent = "ขยาย";
+      expBtn.addEventListener("click", () => {
+        const opened = wrap.classList.toggle("expanded");
+        expBtn.textContent = opened ? "ย่อ" : "ขยาย";
+        const bd = el("expand-backdrop");
+        if (bd) bd.classList.toggle("open", opened);
+      });
+      actions.appendChild(expBtn);
+
+      const fsBtn = document.createElement("button");
+      fsBtn.type = "button";
+      fsBtn.className = "copy-btn fs-btn";
+      fsBtn.textContent = "เต็มจอ";
+      fsBtn.addEventListener("click", () => {
+        // เต็มจอไว้ดูผลลัพธ์ HTML จึงสลับมาแท็บแสดงผลให้ก่อนถ้ายังเปิดดูโค้ดอยู่
+        if (!wrap.classList.contains("is-fs") && iframe.style.display === "none") wrap.querySelector(".tab-btn").click();
+        toggleFullscreen(wrap);
+      });
+      actions.appendChild(fsBtn);
+    }
+    actions.appendChild(copyBtn);
+
+    head.appendChild(langSpan);
+    head.appendChild(actions);
+    wrap.appendChild(head);
+    if (iframe) wrap.appendChild(iframe);
+    wrap.appendChild(pre);
+    return wrap;
+  }
+
+  function renderFormattedContent(container, text, isFinal = false) {
+    container.innerHTML = "";
+    const trimmed = text.trim();
+    if (/^(<!doctype\s+html|<html[\s>])/i.test(trimmed)) {
+      container.appendChild(makeCodeOrHtmlCard("html", trimmed, isFinal));
+      return;
+    }
+
+    const parts = text.split(/(```[\w-]*\r?\n[\s\S]*?```|```[\w-]*\r?\n[\s\S]*$)/g);
+    for (const part of parts) {
+      if (!part) continue;
+      if (part.startsWith("```")) {
+        const closed = part.endsWith("```") && part.length > 6;
+        const inner = closed ? part.slice(3, -3) : part.slice(3);
+        const nl = inner.indexOf("\n");
+        const lang = (nl >= 0 ? inner.slice(0, nl) : "").trim().toLowerCase();
+        const code = (nl >= 0 ? inner.slice(nl + 1) : inner).replace(/\r$/, "");
+        container.appendChild(makeCodeOrHtmlCard(lang, code, isFinal && closed));
+      } else {
+        const div = document.createElement("div");
+        div.className = "md-out";
+        div.innerHTML = renderMarkdownBlock(part);
+        container.appendChild(div);
+      }
+    }
+  }
+
+  function addMessageEl(role, text, attachments = []) {
+    if (emptyEl.parentNode) emptyEl.style.display = "none";
+    const wrap = document.createElement("div");
+    wrap.className = "msg " + role;
+    const roleEl = document.createElement("div");
+    roleEl.className = "role";
+    roleEl.textContent = role === "user" ? "คุณ" : "Basalt · Qwen4-35B-A3B NVFP4";
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+
+    if (role === "user") {
+      if (attachments.length) {
+        const attBox = document.createElement("div");
+        attBox.className = "msg-atts";
+        for (const a of attachments) {
+          if (a.kind === "image") {
+            const img = document.createElement("img");
+            img.className = "msg-att-img";
+            img.src = a.data_url;
+            img.alt = a.filename;
+            attBox.appendChild(img);
+          } else {
+            const badge = document.createElement("span");
+            badge.className = "msg-att-doc";
+            badge.textContent = `📄 ${a.filename}`;
+            attBox.appendChild(badge);
+          }
+        }
+        bubble.appendChild(attBox);
+      }
+      const txtDiv = document.createElement("div");
+      txtDiv.className = "user-text";
+      txtDiv.textContent = text;
+      bubble.appendChild(txtDiv);
+      wrap.appendChild(roleEl);
+      wrap.appendChild(bubble);
+      messagesEl.appendChild(wrap);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return { wrap, bubble };
+    }
+
+    const rDet = document.createElement("details");
+    rDet.className = "reasoning";
+    rDet.style.display = "none";
+    const rSum = document.createElement("summary");
+    rSum.textContent = "กระบวนการคิด (Reasoning)";
+    const rPre = document.createElement("pre");
+    rDet.appendChild(rSum);
+    rDet.appendChild(rPre);
+
+    const contentBox = document.createElement("div");
+    contentBox.innerHTML = 'กำลังรอคำตอบ<span class="typing-dots"><span></span><span></span><span></span></span>';
+    bubble.appendChild(rDet);
+    bubble.appendChild(contentBox);
+
+    const metricsBar = document.createElement("div");
+    metricsBar.className = "metrics-bar";
+
+    wrap.appendChild(roleEl);
+    wrap.appendChild(bubble);
+    wrap.appendChild(metricsBar);
+    messagesEl.appendChild(wrap);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return { wrap, bubble, rDet, rSum, rPre, contentBox, metricsBar };
+  }
+
+  function setMetrics(bar, { tps, ttftMs, tokens, elapsedS, queueWaitS, finishReason, error }) {
+    bar.innerHTML = "";
+    if (error) {
+      const chip = document.createElement("span");
+      chip.className = "metric-chip err";
+      chip.textContent = "ผิดพลาด: " + error;
+      bar.appendChild(chip);
+      return;
+    }
+    const items = [
+      { label: "ความเร็ว", val: tps != null ? tps.toFixed(1) + " tok/s" : "--", cls: "speed" },
+      { label: "TTFT", val: ttftMs != null ? Math.round(ttftMs) + " ms" : "--", cls: "" },
+      { label: "โทเคน", val: tokens != null ? String(tokens) : "--", cls: "" },
+      { label: "เวลารวม", val: elapsedS != null ? elapsedS.toFixed(2) + " s" : "--", cls: "" },
+    ];
+    if (queueWaitS != null && queueWaitS >= 0.3) {
+      items.push({ label: "รอคิว", val: queueWaitS.toFixed(1) + " s", cls: "" });
+    }
+    for (const it of items) {
+      const chip = document.createElement("span");
+      chip.className = "metric-chip " + it.cls;
+      chip.textContent = it.label;
+      const st = document.createElement("strong");
+      st.textContent = it.val;
+      chip.appendChild(st);
+      bar.appendChild(chip);
+    }
+    if (finishReason === "length") {
+      const warnChip = document.createElement("span");
+      warnChip.className = "metric-chip warn";
+      warnChip.textContent = "ถึงขีดจำกัด Max Tokens (ลองเพิ่มค่าแล้วกดใหม่)";
+      bar.appendChild(warnChip);
+    }
+  }
+
+  // ---- คำถามต่อไป: ให้โมเดลแนบ 3 คำถามท้ายคำตอบในคำขอเดียวกัน (ไม่ยิงคำขอเพิ่ม จะได้ไม่กินคิว) ----
+  const FOLLOWUP_MARK = "[[คำถามต่อไป]]";
+  const FOLLOWUP_INSTRUCTION = `เมื่อจบคำตอบทุกครั้ง ให้ขึ้นบรรทัดใหม่ พิมพ์ ${FOLLOWUP_MARK} แล้วตามด้วยคำถามสั้นๆ 3 ข้อ (ข้อละ 1 บรรทัด ขึ้นต้นด้วย "- " ยาวไม่เกิน 60 ตัวอักษร) ที่ผู้ใช้น่าจะอยากถามต่อจากคำตอบนี้ เขียนในมุมของผู้ใช้ด้วยภาษาเดียวกับผู้ใช้ ถ้าคำตอบเป็นโค้ดหรือ HTML ให้วางส่วนนี้ไว้นอกบล็อกโค้ดและหลังแท็กปิด </html> เสมอ ห้ามพิมพ์อะไรต่อจากคำถามทั้ง 3 ข้อ`;
+
+  // แยกคำตอบจริงออกจากบล็อกคำถามต่อไป; ระหว่าง stream ซ่อนเครื่องหมายที่ยังพิมพ์มาไม่ครบด้วย
+  function splitFollowUps(text, streaming) {
+    const at = text.indexOf(FOLLOWUP_MARK);
+    if (at === -1) {
+      if (streaming) {
+        for (let len = Math.min(FOLLOWUP_MARK.length - 1, text.length); len >= 2; len--) {
+          if (text.endsWith(FOLLOWUP_MARK.slice(0, len))) return { body: text.slice(0, -len).trimEnd(), questions: [] };
+        }
+      }
+      return { body: text, questions: [] };
+    }
+    const questions = text.slice(at + FOLLOWUP_MARK.length).split("\n")
+      .map((line) => line.replace(/^\s*(?:[-*•]+|\d+[.)])\s*/, "").replace(/[*`]/g, "").trim())
+      .filter((q) => q.length >= 2 && !/[\u3400-\u9fff]/.test(q)) // System Prompt ห้ามอักษรจีน: ข้อไหนโมเดลหลุดมาก็ไม่แสดง
+      .slice(0, 3)
+      .map((q) => q.slice(0, 140));
+    return { body: text.slice(0, at).trimEnd(), questions };
+  }
+
+  function renderFollowUps(msgEl, questions) {
+    if (!questions.length) return;
+    const row = document.createElement("div");
+    row.className = "followups";
+    const label = document.createElement("span");
+    label.className = "followups-label";
+    label.textContent = "ถามต่อ";
+    row.appendChild(label);
+    for (const question of questions) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "followup-btn";
+      btn.textContent = question;
+      btn.addEventListener("click", () => {
+        if (sendBtn.disabled) return; // กำลังตอบอยู่ ยังส่งคำถามใหม่ไม่ได้
+        promptEl.value = question;
+        promptEl.dispatchEvent(new Event("input"));
+        sendMessage();
+      });
+      row.appendChild(btn);
+    }
+    msgEl.appendChild(row);
+  }
+
+  async function sendMessage() {
+    let userText = promptEl.value.trim();
+    const sentAtts = [...state.attachments];
+    if (!userText && !sentAtts.length) return;
+    if (!userText && sentAtts.length) {
+      userText = "ช่วยวิเคราะห์รูปภาพและเอกสารที่แนบมา และสรุปสาระสำคัญเป็นภาษาไทย";
+    }
+
+    promptEl.value = "";
+    promptEl.style.height = "auto";
+    state.attachments = [];
+    renderAttachments();
+    sendBtn.disabled = true;
+    stopBtn.style.display = "inline-flex";
+    state.streaming = true;
+    restartStatsPoll();
+
+    document.querySelectorAll(".followups").forEach((row) => row.remove());
+    addMessageEl("user", userText, sentAtts);
+
+    const docParts = sentAtts
+      .filter((a) => a.kind === "document")
+      .map((a) => `[เอกสารแนบ: ${a.filename}]\n${a.text}\n[จบเอกสารแนบ: ${a.filename}]`);
+    const combinedText = docParts.length ? `${docParts.join("\n\n")}\n\nคำสั่งผู้ใช้:\n${userText}` : userText;
+    const imgAtts = sentAtts.filter((a) => a.kind === "image");
+
+    let apiUserContent = combinedText;
+    if (imgAtts.length) {
+      apiUserContent = [
+        ...imgAtts.map((a) => ({ type: "image_url", image_url: { url: a.data_url } })),
+        { type: "text", text: combinedText },
+      ];
+    }
+
+    const sys = [el("system-prompt").value.trim(), FOLLOWUP_INSTRUCTION].filter(Boolean).join("\n\n");
+    const messages = [
+      { role: "system", content: sys },
+      ...state.history,
+      { role: "user", content: apiUserContent },
+    ];
+
+    // Keep text summary in history so subsequent turns stay fast
+    const histNote = imgAtts.length ? `[แนบรูปภาพ ${imgAtts.map((i) => i.filename).join(", ")}]\n${combinedText}` : combinedText;
+    state.history.push({ role: "user", content: histNote });
+
+    const ui = addMessageEl("assistant", "");
+    const t0 = performance.now();
+    let inferStart = t0;
+    let queueWaitS = 0;
+    let ttftMs = null;
+    let firstTokenAt = null;
+    let fullContent = "";
+    let fullReasoning = "";
+    let estChunks = 0;
+    let usageTokens = null;
+    let timingTps = null;
+    let finishReason = null;
+
+    const controller = new AbortController();
+    state.abort = controller;
+
+    try {
+      const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: state.modelId || undefined,
+          messages,
+          max_tokens: Number(el("max-tokens").value) || 4096,
+          temperature: Number(tempEl.value),
+          reasoning_effort: el("reasoning").value,
+        }),
+      });
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${errTxt.slice(0, 260)}`);
+      }
+
+      const reader = resp.body.getReader();
+      const dec = new TextDecoder("utf-8");
+      let buf = "";
+      let lastRender = 0;
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() || "";
+
+        for (const raw of lines) {
+          const line = raw.trim();
+          if (!line.startsWith("data:")) continue;
+          const body = line.slice(5).trim();
+          if (!body || body === "[DONE]") continue;
+          let ev;
+          try { ev = JSON.parse(body); } catch { continue; }
+          if (ev.error) throw new Error(typeof ev.error === "string" ? ev.error : JSON.stringify(ev.error));
+          if (ev.queue) {
+            const q = ev.queue;
+            if (q.position > 0) {
+              inferStart = performance.now();
+              queueWaitS = (inferStart - t0) / 1000;
+              // เซิร์ฟเวอร์ส่งสถานะคิวทุก 0.5 วิ จึงสร้างการ์ดครั้งเดียวแล้วอัปเดตในที่ ไม่งั้น animation จะเริ่มใหม่ทุกครั้ง
+              if (!ui.queueCard) {
+                ui.queueCard = createQueueCard();
+                ui.contentBox.replaceChildren(ui.queueCard.root);
+                messagesEl.scrollTop = messagesEl.scrollHeight;
+              }
+              updateQueueCard(ui.queueCard, q, queueWaitS);
+            } else if (q.position === 0) {
+              inferStart = performance.now();
+              queueWaitS = (inferStart - t0) / 1000;
+              if (!fullContent && !fullReasoning) {
+                if (ui.queueCard) updateQueueCard(ui.queueCard, q, queueWaitS);
+                else ui.contentBox.innerHTML = 'ถึงคิวแล้ว กำลังเริ่มตอบ<span class="typing-dots"><span></span><span></span><span></span></span>';
+              }
+            }
+            continue;
+          }
+          if (ev.timings && ev.timings.predicted_per_second) {
+            timingTps = Number(ev.timings.predicted_per_second);
+          }
+          if (ev.usage && ev.usage.completion_tokens) {
+            usageTokens = Number(ev.usage.completion_tokens);
+          }
+          const c0 = ev.choices?.[0];
+          if (c0 && c0.finish_reason) {
+            finishReason = c0.finish_reason;
+          }
+          const delta = c0?.delta;
+          if (!delta) continue;
+          const rc = delta.reasoning_content || "";
+          const ct = delta.content || "";
+          if ((rc || ct) && ttftMs === null) {
+            firstTokenAt = performance.now();
+            ttftMs = Math.max(0, firstTokenAt - inferStart);
+          }
+          if (rc) {
+            fullReasoning += rc;
+            estChunks += 1;
+            ui.rDet.style.display = "block";
+            ui.rPre.textContent = fullReasoning;
+          }
+          if (ct) {
+            fullContent += ct;
+            estChunks += 1;
+          }
+        }
+
+        const now = performance.now();
+        if (now - lastRender > 75) {
+          if (fullContent) renderFormattedContent(ui.contentBox, splitFollowUps(fullContent, true).body, false);
+          else if (fullReasoning) ui.contentBox.innerHTML = 'กำลังคิด<span class="typing-dots"><span></span><span></span><span></span></span>';
+          const tokCount = usageTokens ?? estChunks;
+          const genSec = firstTokenAt ? Math.max(0.05, (now - firstTokenAt) / 1000) : null;
+          const liveTps = timingTps ?? (genSec ? Math.max(1, tokCount - 1) / genSec : null);
+          setMetrics(ui.metricsBar, { tps: liveTps, ttftMs, tokens: tokCount, elapsedS: (now - t0) / 1000 });
+          messagesEl.scrollTop = messagesEl.scrollHeight;
+          lastRender = now;
+        }
+      }
+
+      if (fullContent) {
+        const { body, questions } = splitFollowUps(fullContent, false);
+        const answer = body || fullContent;
+        renderFormattedContent(ui.contentBox, answer, true);
+        state.history.push({ role: "assistant", content: answer });
+        renderFollowUps(ui.wrap, questions);
+      } else if (fullReasoning) {
+        ui.contentBox.textContent = "(โมเดลใช้ token ทั้งหมดในกระบวนการคิด — ลองเพิ่ม Max Tokens หรือเลือก none/low)";
+        ui.rDet.open = true;
+      } else {
+        ui.contentBox.textContent = "(ไม่มีข้อความตอบกลับ)";
+      }
+
+      const finalTokens = usageTokens ?? estChunks;
+      const finalElapsed = (performance.now() - t0) / 1000;
+      const genSec = firstTokenAt ? Math.max(0.05, (performance.now() - firstTokenAt) / 1000) : finalElapsed;
+      const finalTps = timingTps ?? (finalTokens > 1 ? (finalTokens - 1) / genSec : finalTokens / genSec);
+      setMetrics(ui.metricsBar, { tps: finalTps, ttftMs, tokens: finalTokens, elapsedS: finalElapsed, queueWaitS, finishReason });
+    } catch (err) {
+      if (err.name === "AbortError") {
+        if (fullContent) renderFormattedContent(ui.contentBox, splitFollowUps(fullContent, true).body + "\n\n[หยุดการสร้างข้อความแล้ว]", true);
+        else ui.contentBox.textContent = "[หยุดการสร้างข้อความแล้ว]";
+      } else {
+        ui.contentBox.textContent = "ไม่สามารถติดต่อเซิร์ฟเวอร์ Basalt ได้";
+        setMetrics(ui.metricsBar, { error: err.message });
+      }
+    } finally {
+      state.abort = null;
+      state.streaming = false;
+      sendBtn.disabled = false;
+      stopBtn.style.display = "none";
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      restartStatsPoll();
+      pollStats();
+    }
+  }
+
+  function setBar(id, pct) {
+    const bar = el(id);
+    const p = Math.max(0, Math.min(100, Number(pct) || 0));
+    bar.style.width = p.toFixed(1) + "%";
+    bar.classList.toggle("warn", p >= 90);
+  }
+
+  function renderChart(recent) {
+    const chart = el("speed-chart");
+    const items = [...recent].filter((r) => r.decode_tok_s != null).slice(0, 8).reverse();
+    if (!items.length) {
+      chart.innerHTML = '<div class="muted-note" style="width:100%;">ยังไม่มีข้อมูล</div>';
+      return;
+    }
+    const maxVal = Math.max(50, ...items.map((r) => r.decode_tok_s));
+    chart.innerHTML = "";
+    for (const r of items) {
+      const w = document.createElement("div");
+      w.className = "sbar-wrap";
+      w.title = `${r.id}: ${r.decode_tok_s} tok/s (TTFT ${r.ttft_ms ?? "--"} ms)`;
+      const val = document.createElement("div");
+      val.className = "sbar-val";
+      val.textContent = Math.round(r.decode_tok_s);
+      const bar = document.createElement("div");
+      bar.className = "sbar";
+      bar.style.height = Math.max(8, Math.round((r.decode_tok_s / maxVal) * 100)) + "%";
+      w.appendChild(val);
+      w.appendChild(bar);
+      chart.appendChild(w);
+    }
+  }
+
+  function renderTable(recent) {
+    const tbody = el("req-tbody");
+    if (!recent.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="muted-note">ยังไม่มีคำสั่ง</td></tr>';
+      return;
+    }
+    tbody.innerHTML = "";
+    for (const r of recent.slice(0, 8)) {
+      const tr = document.createElement("tr");
+      const idShort = (r.id || "").replace(/^r_0*/, "#") || "-";
+      const cells = [
+        [idShort, ""],
+        [r.decode_tok_s != null ? r.decode_tok_s.toFixed(1) : "--", "tps"],
+        [r.ttft_ms != null ? Math.round(r.ttft_ms) + "ms" : "--", ""],
+        [r.output_tokens != null ? String(r.output_tokens) : "--", ""],
+        [r.hit_rate_pct != null ? r.hit_rate_pct.toFixed(0) + "%" : "--", ""],
+        [r.draft_accept_pct != null ? r.draft_accept_pct.toFixed(0) + "%" : "--", ""],
+      ];
+      for (const [text, cls] of cells) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        if (cls) td.className = cls;
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+  }
+
+  // ---- Queue animation: เลนคิว (จุดคิวเลื่อนเข้าหาไอคอน GPU ทีละขั้น) ----
+  const Q_CHIP_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5"/><rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1" fill="currentColor" stroke="none"/><path d="M9 2.6v3M15 2.6v3M9 18.4v3M15 18.4v3M2.6 9h3M2.6 15h3M18.4 9h3M18.4 15h3"/></svg>';
+  const Q_DOT_EXIT_MS = 560; // ต้องยาวกว่า transition ของ .qdot.absorb/.leave ใน CSS
+  const Q_LANE_TAIL_PX = 114; // ที่ของการ์ดที่ไม่ใช่เหรียญ: padding การ์ด 28 + เส้นวิ่ง 30 + ไอคอน GPU 36 + ช่องไฟ 14 + เผื่อ 6
+  const queueNoticeUi = { lane: null, text: null, served: null };
+
+  function createQueueLane(big) {
+    const laneEl = document.createElement("div");
+    laneEl.className = "qlane" + (big ? " big" : "");
+    laneEl.setAttribute("role", "img");
+    laneEl.innerHTML = '<span class="qlane-more"></span><span class="qlane-dots"></span><span class="qlane-flow"><i></i><i></i><i></i></span><span class="qchip" title="GPU">' + Q_CHIP_SVG + "</span>";
+    return {
+      el: laneEl, more: laneEl.children[0], dotsEl: laneEl.children[1], chip: laneEl.children[3],
+      dots: [], big, cap: big ? 12 : 8, widest: 0,
+    };
+  }
+
+  function retireQueueDot(dot, cls) {
+    dot.classList.add(cls);
+    setTimeout(() => dot.remove(), Q_DOT_EXIT_MS);
+  }
+
+  // waiting = งานที่รออยู่, mePos = ลำดับของเรา (0 = ไม่ได้อยู่ในคิว), absorb = จำนวนจุดหัวคิวที่เพิ่งได้เข้า GPU
+  function syncQueueLane(lane, { waiting, mePos = 0, busy = true, absorb = 0, mine = false }) {
+    const shown = Math.max(0, Math.min(lane.cap, waiting));
+    const entering = lane.dots.splice(0, Math.min(absorb, lane.dots.length));
+    entering.forEach((dot) => retireQueueDot(dot, "absorb"));
+    if (entering.length) {
+      lane.chip.classList.remove("gulp");
+      void lane.chip.offsetWidth; // บังคับ reflow เพื่อให้ animation เล่นซ้ำได้
+      lane.chip.classList.add("gulp");
+    }
+    lane.dots.splice(shown).forEach((dot) => retireQueueDot(dot, "leave"));
+    while (lane.dots.length < shown) {
+      const dot = document.createElement("span");
+      dot.className = "qdot join";
+      dot.appendChild(document.createElement("b"));
+      lane.dotsEl.appendChild(dot);
+      lane.dots.push(dot);
+    }
+    lane.dots.forEach((dot, i) => {
+      dot.style.setProperty("--i", i);
+      dot.classList.toggle("me", i === mePos - 1);
+      if (lane.big) dot.firstChild.textContent = String(i + 1);
+    });
+    // ความกว้างเลนขยายอย่างเดียวระหว่างที่ยังมีคิว ไอคอน GPU จะได้อยู่นิ่งให้จุดเลื่อนเข้าหา
+    lane.widest = shown === 0 ? 0 : Math.max(lane.widest, shown);
+    lane.dotsEl.style.setProperty("--n", lane.widest);
+    if (lane.big && lane.widest > 0) {
+      // ย่อระยะเหรียญคิวให้พอดีความกว้างการ์ด (มือถือ + คิวยาวสุด 12 งาน) โดยกันที่ให้เส้นวิ่งกับไอคอน GPU
+      const room = (lane.el.parentElement ? lane.el.parentElement.clientWidth : 320) - Q_LANE_TAIL_PX;
+      const step = Math.max(14, Math.min(30, Math.floor(room / lane.widest)));
+      lane.el.style.setProperty("--step", step + "px");
+      lane.el.style.setProperty("--dot", Math.max(10, step - 7) + "px");
+      lane.el.classList.toggle("tight", step < 26 && step >= 22);
+      lane.el.classList.toggle("tiny", step < 22);
+    }
+    void lane.dotsEl.offsetWidth; // ให้จุดใหม่เริ่มจากสถานะ join ก่อนเลื่อนเข้าที่
+    lane.dots.forEach((dot) => dot.classList.remove("join"));
+    lane.more.textContent = waiting > shown ? "+" + (waiting - shown) : "";
+    lane.el.classList.toggle("busy", busy);
+    lane.el.classList.toggle("mine", mine);
+    lane.el.setAttribute("aria-label", mePos > 0 ? `คิวรอ ${waiting} งาน คุณอยู่ลำดับที่ ${mePos}` : `คิวรอ ${waiting} งาน`);
+  }
+
+  function createQueueCard() {
+    const root = document.createElement("div");
+    root.className = "qcard";
+    root.innerHTML = '<div class="qcard-top"><div class="qcard-pos"><span></span></div><div class="qcard-txt"><div class="qcard-title"></div><div class="qcard-sub"></div></div></div>';
+    const lane = createQueueLane(true);
+    const note = document.createElement("div");
+    note.className = "qcard-note";
+    note.textContent = "เครื่องนี้เป็นเครื่องทดลอง เลยต้องมีคิว รอแป๊บนะครับ";
+    root.append(lane.el, note);
+    return {
+      root, lane, pos: null,
+      num: root.querySelector(".qcard-pos span"),
+      title: root.querySelector(".qcard-title"),
+      sub: root.querySelector(".qcard-sub"),
+    };
+  }
+
+  function updateQueueCard(card, q, waitS) {
+    const pos = Number(q.position);
+    const waiting = Number(q.waiting || 0);
+    const ready = pos === 0;
+    const movedUp = card.pos == null ? 0 : Math.max(0, card.pos - pos);
+    if (card.pos !== pos) {
+      card.root.dataset.state = ready ? "ready" : "wait";
+      card.num.textContent = ready ? "✓" : String(pos);
+      card.num.classList.remove("tick");
+      void card.num.offsetWidth; // บังคับ reflow เพื่อให้เลขลำดับเด้งทุกครั้งที่คิวขยับ
+      card.num.classList.add("tick");
+      card.title.innerHTML = ready
+        ? 'ถึงคิวแล้ว กำลังเริ่มตอบ<span class="typing-dots"><span></span><span></span><span></span></span>'
+        : `กำลังรอคิว ลำดับที่ <strong>${pos}</strong>`;
+    }
+    card.sub.textContent = ready
+      ? `รอคิวไป ${waitS.toFixed(1)} วินาที`
+      : `รอทั้งหมด ${waiting}/${Number(q.max_waiting || 12)} งาน · รอมาแล้ว ${Math.floor(waitS)} วินาที`;
+    syncQueueLane(card.lane, { waiting, mePos: pos, absorb: movedUp, mine: ready });
+    card.pos = pos;
+  }
+
+  // เส้นแนวโน้มอุณหภูมิ/พลังงาน: เก็บค่าจริงจาก /api/stats ไว้ในหน้าเว็บ ย้อนหลังสูงสุด 2 นาที
+  const HW_TREND_WINDOW_MS = 120000;
+  const HW_TREND_W = 120, HW_TREND_H = 28, HW_TREND_PAD = 3;
+  const hwTrend = [];
+
+  function drawHwTrend(svgId, key, lo, hi) {
+    const svg = el(svgId);
+    if (!svg || hwTrend.length < 2) return;
+    const oldest = hwTrend[0].t;
+    const elapsed = hwTrend[hwTrend.length - 1].t - oldest || 1;
+    const span = hi - lo || 1;
+    const pts = hwTrend.map((s) => {
+      const x = ((s.t - oldest) / elapsed) * HW_TREND_W;
+      const ratio = Math.min(1, Math.max(0, (s[key] - lo) / span));
+      const y = HW_TREND_H - HW_TREND_PAD - ratio * (HW_TREND_H - 2 * HW_TREND_PAD);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    });
+    const line = `M${pts.join(" L")}`;
+    svg.querySelector(".trend-line").setAttribute("d", line);
+    svg.querySelector(".trend-area").setAttribute("d", `${line} L${HW_TREND_W},${HW_TREND_H} L0,${HW_TREND_H} Z`);
+  }
+
+  function pushHwTrend(tempC, powerW) {
+    const now = Date.now();
+    hwTrend.push({ t: now, temp: tempC, power: powerW });
+    while (now - hwTrend[0].t > HW_TREND_WINDOW_MS) hwTrend.shift();
+    // อุณหภูมิใช้ช่วงคงที่ 30–90°C ให้เทียบระดับได้ทุกครั้ง ส่วนพลังงานยืดตามค่าสูงสุดในช่วงที่เห็น
+    drawHwTrend("trend-temp", "temp", 30, 90);
+    drawHwTrend("trend-power", "power", 0, Math.max(60, ...hwTrend.map((s) => s.power)) * 1.1);
+    const seconds = Math.round((now - hwTrend[0].t) / 1000);
+    el("trend-note").textContent = seconds >= 115 ? "เส้นกราฟ = ย้อนหลัง 2 นาที" : `เส้นกราฟ = ย้อนหลัง ${seconds} วินาที`;
+  }
+
+  function fmtUptime(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
+    if (d > 0) return `${d} วัน ${h} ชม.`;
+    if (h > 0) return `${h} ชม. ${m} นาที`;
+    if (m > 0) return `${m} นาที`;
+    return `${s} วินาที`;
+  }
+
+  async function pollStats() {
+    try {
+      const r = await fetch("/api/stats", { cache: "no-store" });
+      const data = await r.json();
+      const h = data.host || {};
+      const b = data.basalt || {};
+      const g = data.gpu || {};
+      const m = data.ram || {};
+      const q = data.queue || {};
+
+      if (h.cpu) {
+        const gpuLabel = h.gpu_name ? `${h.gpu_name}${h.gpu_vram_gb ? " " + h.gpu_vram_gb + "GB" : ""}${h.gpu_driver ? " · drv " + h.gpu_driver : ""}` : "--";
+        const ramLabel = h.ram_total_gb != null ? `${h.ram_total_gb} GB` : "--";
+        const modLabel = h.model_file ? `${h.model_file}${h.model_size_gb != null ? " · " + h.model_size_gb + " GB" : ""}` : "--";
+        el("sp-cpu").textContent = h.cpu;
+        el("sp-gpu").textContent = gpuLabel;
+        el("sp-ram").textContent = ramLabel;
+        el("sp-os").textContent = h.os || "--";
+        el("sp-model").textContent = modLabel;
+        const ec = el("empty-cpu");
+        if (ec) {
+          ec.textContent = h.cpu;
+          el("empty-gpu").textContent = gpuLabel;
+          el("empty-ram").textContent = ramLabel;
+          el("empty-model").textContent = modLabel;
+        }
+      }
+
+      const dot = el("status-dot");
+      const txt = el("status-text");
+      const liveState = (b.live && b.live.state) || b.state || "offline";
+      if (b.ok) {
+        const isBusy = (liveState !== "idle" && liveState !== "loaded" && liveState !== "ready") || q.active > 0 || q.waiting > 0;
+        dot.className = "dot " + (isBusy ? "busy" : "ok");
+        txt.textContent = q.waiting > 0
+          ? `กำลังทำงาน · รอคิว ${q.waiting}`
+          : (isBusy ? `กำลังทำงาน (${liveState})` : `พร้อมใช้งาน (${b.state || "loaded"})`);
+        state.modelId = b.model_id || state.modelId;
+        el("model-badge").textContent = "Model: " + (b.model_id || "Qwen4-35B-A3B");
+      } else {
+        dot.className = "dot err";
+        txt.textContent = "ออฟไลน์";
+      }
+
+      if (g.ok) {
+        const usedGb = g.vram_used_mib / 1024;
+        const totGb = g.vram_total_mib / 1024;
+        const vramPct = totGb > 0 ? (usedGb / totGb) * 100 : 0;
+        el("vram-pill").textContent = `VRAM: ${usedGb.toFixed(1)} / ${totGb.toFixed(1)} GB`;
+        el("temp-pill").textContent = `อุณหภูมิ: ${Math.round(g.temp_c)}°C`;
+        el("power-pill").textContent = `ไฟ: ${g.power_w.toFixed(0)} W`;
+
+        el("st-gpu-util").textContent = `${Math.round(g.gpu_util_pct)}%`;
+        setBar("bar-gpu", g.gpu_util_pct);
+        el("st-vram").textContent = `${usedGb.toFixed(1)} / ${totGb.toFixed(1)} GB (${Math.round(vramPct)}%)`;
+        setBar("bar-vram", vramPct);
+        el("st-temp").textContent = `${Math.round(g.temp_c)}°C`;
+        el("st-power").textContent = `${g.power_w.toFixed(0)} W`;
+        pushHwTrend(g.temp_c, g.power_w);
+      }
+
+      if (m.ok) {
+        el("st-ram").textContent = `${m.used_gb.toFixed(1)} / ${m.total_gb.toFixed(1)} GB (${Math.round(m.percent)}%)`;
+        setBar("bar-ram", m.percent);
+      }
+
+      const eng = b.engine || {};
+      const live = b.live || {};
+      const sum = b.summary || {};
+      const isBusy = b.ok && ((live.state && live.state !== "idle") || state.streaming);
+      el("live-badge").textContent = !b.ok ? "ออฟไลน์" : (isBusy ? "กำลังพ่นโทเคน" : "ว่าง");
+      el("live-badge").style.color = !b.ok ? "var(--danger)" : (isBusy ? "var(--warn)" : "var(--accent-2)");
+
+      el("st-live-state").textContent = isBusy && live.tok_s != null
+        ? `${live.phase || live.state} · ${Number(live.tok_s).toFixed(1)} tok/s`
+        : (b.ok ? "พร้อมรับคำสั่ง" : "ออฟไลน์");
+      const qEl = el("st-queue");
+      const qPill = el("queue-pill");
+      const qw = Number(q.waiting || 0);
+      const qm = Number(q.max_waiting || 12);
+      const qa = Number(q.active || 0);
+      if (qEl) {
+        if (qw > 0) {
+          qEl.textContent = `มีคิวรอ ${qw} / ${qm} งาน`;
+          qEl.style.color = "var(--warn)";
+        } else if (qa > 0) {
+          qEl.textContent = `กำลังทำงาน${qa > 1 ? ` ${qa} งานพร้อมกัน` : ""} · ไม่มีคิวรอ`;
+          qEl.style.color = "var(--accent)";
+        } else {
+          qEl.textContent = `ไม่มีคิว (ว่าง 0 / ${qm})`;
+          qEl.style.color = "var(--accent-2)";
+        }
+      }
+      const qNotice = el("queue-notice");
+      if (qNotice) {
+        const served = Number(q.total_served || 0);
+        if (b.ok && qw > 0) {
+          if (!queueNoticeUi.lane) {
+            queueNoticeUi.text = document.createElement("span");
+            queueNoticeUi.text.className = "qn-text";
+            queueNoticeUi.lane = createQueueLane(false);
+            qNotice.replaceChildren(queueNoticeUi.text, queueNoticeUi.lane.el);
+          }
+          queueNoticeUi.text.textContent = `ตอนนี้มีเพื่อนๆ ใช้งานพร้อมกัน (คิวรอ ${qw} งาน) — เครื่องนี้เป็นเครื่องทดลอง เลยต้องมีคิว รอแป๊บนะครับ`;
+          qNotice.classList.add("show");
+          // งานที่เสร็จเพิ่มจากรอบก่อน = จำนวนหัวคิวที่เพิ่งได้เข้า GPU
+          const justServed = queueNoticeUi.served == null ? 0 : Math.max(0, served - queueNoticeUi.served);
+          syncQueueLane(queueNoticeUi.lane, { waiting: qw, busy: qa > 0, absorb: justServed });
+        } else {
+          qNotice.classList.remove("show");
+          if (queueNoticeUi.lane) syncQueueLane(queueNoticeUi.lane, { waiting: 0, busy: false });
+        }
+        queueNoticeUi.served = served;
+      }
+      if (qPill) {
+        if (!b.ok) {
+          qPill.className = "pill";
+          qPill.textContent = "คิว: ออฟไลน์";
+        } else if (qw > 0) {
+          qPill.className = "pill pill-q-wait";
+          qPill.textContent = `คิว: มีคิวรอ ${qw} งาน`;
+        } else if (qa > 0) {
+          qPill.className = "pill pill-q-run";
+          qPill.textContent = `คิว: กำลังทำงาน${qa > 1 ? ` ${qa} งานพร้อมกัน` : ""} (ไม่มีคิวรอ)`;
+        } else {
+          qPill.className = "pill pill-q-free";
+          qPill.textContent = "คิว: ไม่มีคิว (ว่าง)";
+        }
+      }
+
+      const visEl = el("st-vision");
+      visEl.textContent = b.ok ? (b.images ? "เปิด (dynamic)" : "ปิด") : "--";
+      visEl.style.color = b.images ? "var(--accent-2)" : "var(--muted)";
+
+      const slotTotal = Number(live.total_slots || 0);
+      const slotBusy = Number(live.active_slots || 0);
+      const slotOk = !!b.ok && slotTotal > 0;
+      el("st-slots").textContent = slotOk ? `ใช้อยู่ ${slotBusy} / ${slotTotal} slot` : "--";
+      el("st-slots").style.color = !slotOk ? "var(--muted)"
+        : (slotBusy >= slotTotal ? "var(--warn)" : (slotBusy > 0 ? "var(--accent)" : "var(--accent-2)"));
+      el("slot-pill").textContent = slotOk ? `Slot: ${slotBusy}/${slotTotal}` : "Slot: --";
+      el("st-limits").textContent = q.max_active != null ? `${q.max_active} งาน / ${q.max_per_ip} งาน` : "--";
+      el("st-ctx").textContent = b.ok && eng.max_context ? `${Number(eng.max_context).toLocaleString("en-US")} โทเคน` : "--";
+      el("st-uptime").textContent = b.ok && eng.uptime_s != null ? fmtUptime(eng.uptime_s) : "--";
+      el("st-served").textContent = q.total_served != null
+        ? `${Number(q.total_served).toLocaleString("en-US")} งาน${data.web_uptime_s != null ? ` ใน ${fmtUptime(data.web_uptime_s)}` : ""}`
+        : "--";
+
+      const kvUsed = Number(live.kv_used || 0).toLocaleString("en-US");
+      const kvCap = Number(live.kv_capacity || eng.max_context || 0).toLocaleString("en-US");
+      el("st-kv").textContent = b.ok ? `${kvUsed} / ${kvCap}` : "--";
+      el("st-exp-vram").textContent = eng.expert_slots != null
+        ? `${eng.expert_slots.toLocaleString("en-US")}/${(eng.expert_total || 0).toLocaleString("en-US")} (${eng.expert_cache_mib || 0} MiB)`
+        : "--";
+      el("st-exp-ram").textContent = eng.ram_experts_mib != null
+        ? `${(eng.ram_experts_mib / 1024).toFixed(1)} GB (${eng.pool_workers || 0} เธรด)`
+        : "--";
+      el("st-spec").textContent = eng.quant ? `${eng.quant} · KV ${eng.kv || "--"} · spec=${eng.spec ?? "--"}` : "--";
+
+      const sinceText = sum.since
+        ? new Date(sum.since * 1000).toLocaleString("th-TH", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })
+        : "";
+      el("st-total-note").textContent = sinceText ? `ยอดสะสมตั้งแต่ ${sinceText} น.` : "ยอดสะสม";
+      el("st-window-note").textContent = `ค่าเฉลี่ย/สูงสุด จาก ${Number(sum.window_requests || 0)} คำสั่งล่าสุด`;
+      el("st-reqs").textContent = Number(sum.total_requests || 0).toLocaleString("en-US");
+      el("st-toks").textContent = Number(sum.total_output_tokens || 0).toLocaleString("en-US");
+      el("st-avg-tps").textContent = sum.avg_decode_tok_s != null ? `${sum.avg_decode_tok_s.toFixed(1)} tok/s` : "--";
+      el("st-peak-tps").textContent = sum.peak_decode_tok_s != null ? `${sum.peak_decode_tok_s.toFixed(1)} tok/s` : "--";
+      el("st-avg-ttft").textContent = sum.avg_ttft_ms != null ? `${Math.round(sum.avg_ttft_ms)} ms` : "--";
+      el("st-avg-hit").textContent = sum.avg_hit_rate_pct != null ? `${sum.avg_hit_rate_pct.toFixed(1)}%` : "--";
+      el("st-avg-draft").textContent = sum.avg_draft_accept_pct != null ? `${sum.avg_draft_accept_pct.toFixed(1)}%` : "--";
+
+      renderChart(b.recent_requests || []);
+      renderTable(b.recent_requests || []);
+    } catch {
+      el("status-dot").className = "dot err";
+      el("status-text").textContent = "ออฟไลน์";
+    }
+  }
+
+  function restartStatsPoll() {
+    if (state.statsTimer) clearInterval(state.statsTimer);
+    state.statsTimer = setInterval(pollStats, state.streaming ? 1000 : 2000);
+  }
+
+  pollStats();
+  restartStatsPoll();
+})();
+</script>
+</body>
+</html>
