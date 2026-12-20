@@ -176,7 +176,7 @@ def main():
     st, hdrs, raw = http_json("GET", "/v1/models", timeout=10)
     mo = json.loads(raw) if st == 200 else {}
     ids = [m.get("id") for m in mo.get("data", [])]
-    ok4 = st == 200 and hdrs.get("access-control-allow-origin") == "*" and "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS" in ids
+    ok4 = st == 200 and hdrs.get("access-control-allow-origin") == "*" and "Qwen4-35B-A3B TH NVFP4" in ids
     record("4. GET /v1/models", ok4, f"HTTP {st}, ACAO={hdrs.get('access-control-allow-origin')}, models={ids}")
 
     # 5. POST /v1/chat/completions (stream=False)
@@ -185,7 +185,7 @@ def main():
         "POST",
         "/v1/chat/completions",
         {
-            "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
+            "model": "Qwen4-35B-A3B TH NVFP4",
             "messages": [{"role": "user", "content": "ตอบสั้นๆ: 15% ของ 200 คือเท่าไร"}],
             "max_tokens": 128,
             "temperature": 0.1,
@@ -203,7 +203,7 @@ def main():
     req = urllib.request.Request(
         BASE + "/v1/chat/completions",
         data=json.dumps({
-            "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
+            "model": "Qwen4-35B-A3B TH NVFP4",
             "messages": [{"role": "user", "content": "ตอบสั้นๆ 1 ประโยคว่ารันอยู่บนเครื่องใคร"}],
             "max_tokens": 128,
             "temperature": 0.1,
@@ -252,7 +252,7 @@ def main():
         "POST",
         "/v1/chat/completions",
         {
-            "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
+            "model": "Qwen4-35B-A3B TH NVFP4",
             "messages": [{
                 "role": "user",
                 "content": [

@@ -1,13 +1,13 @@
 # Basalt AI Playground
 
 เว็บทดลองใช้ AI ภาษาไทยที่รัน **โมเดลบนเครื่อง PC ส่วนตัวเครื่องเดียว 100%** ไม่เรียก Cloud API ภายนอก พิมพ์คำสั่งหรือแนบไฟล์/รูป แล้วดูคำตอบไหลออกมาแบบสด พร้อมดูสถิติการทำงานของ GPU ได้ในหน้าเดียว
-โมเดลคือ Qwen4-35B-A3B TH (รุ่นปรับแก้ภาษาไทย GSQ-RCO IQ3_XXS) ทำงานบนเอนจิน Basalt v0.10.0 ร่วมกับตัวร่าง MTP (speculative decoding)
+โมเดลคือ Qwen4-35B-A3B TH NVFP4 (pack NVFP4 ทางการของ Basalt ที่เปลี่ยนเฉพาะ output head เป็นฉบับแก้ภาษาไทยของ อ.ชาญวิทย์) ทำงานบนเอนจิน Basalt v0.10.0 ร่วมกับตัวร่าง DFlash-2 (speculative decoding)
 
 **ลองใช้งาน:** https://ai101.bcsmethai.com
 
-**เครดิตภาษาไทย:** น้ำหนักโมเดลรุ่นแก้ปัญหาภาษาไทย (อักษรต่างภาษาปนในคำตอบ) เป็นผลงานของ อ.ชาญวิทย์ ([Centillex](https://huggingface.co/centillex) · เครื่องมือ [Wisp](https://centillex-labs.github.io/wisp/)) เผยแพร่ที่ [centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF](https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF) (Apache-2.0) ไฟล์ pack สำหรับ Basalt ที่ใช้รันมาจาก [hotdogs/Qwen4-35B-A3B-GSQ-RCO-TH-IQ3_XXS-Basalt](https://huggingface.co/hotdogs/Qwen4-35B-A3B-GSQ-RCO-TH-IQ3_XXS-Basalt)
+**เครดิตภาษาไทย:** น้ำหนักส่วนแก้ปัญหาภาษาไทย (อักษรต่างภาษาปนในคำตอบ) เป็นผลงานของ อ.ชาญวิทย์ ([Centillex](https://huggingface.co/centillex) · เครื่องมือ [Wisp](https://centillex-labs.github.io/wisp/)) เผยแพร่ที่ [centillex/Qwen4-35B-A3B-TH-NVFP4](https://huggingface.co/centillex/Qwen4-35B-A3B-TH-NVFP4) (Apache-2.0) ไฟล์ pack ที่ใช้รันสร้างจาก pack NVFP4 ทางการของ Basalt ([jesdga/Qwen4-35B-A3B-Basalt](https://huggingface.co/jesdga/Qwen4-35B-A3B-Basalt)) โดยเปลี่ยนเฉพาะ output head เป็นของ อ.ชาญวิทย์
 
-**รุ่นที่เร็วกว่า (NVFP4 + DFlash-2):** เว็บจริงตอนนี้รัน pack `Qwen4-35B-A3B TH NVFP4` ที่สร้างจาก pack NVFP4 ทางการของ Basalt + output head ภาษาไทยของ อ.ชาญวิทย์ — ขั้นตอนละเอียดสำหรับให้ AI ทำตาม พร้อมสคริปต์และหลักฐานผลวัด อยู่ที่ [th-nvfp4/PROMPT.md](th-nvfp4/PROMPT.md) (เนื้อหาและซอร์สส่วนอื่นของ README นี้ยังบรรยายชุด IQ3_XXS + MTP)
+**สร้างไฟล์โมเดลเอง:** ขั้นตอนละเอียดสำหรับให้ AI ทำตาม พร้อมสคริปต์และหลักฐานผลวัด อยู่ที่ [th-nvfp4/PROMPT.md](th-nvfp4/PROMPT.md)
 
 ![หน้าหลักของ Basalt AI Playground](screenshots/01-main.jpg)
 
@@ -93,7 +93,7 @@ Max Tokens นับรวมกับความยาวคำถามภา
 
 ### 2.7 แผงสถิติการทำงาน
 
-แผงด้านขวาอ่านค่าจากเครื่องจริงทุก 2 วินาที (ทุก 1 วินาทีระหว่างกำลังสตรีมคำตอบ) แสดง VRAM, ความร้อน/พลังงานของ GPU, RAM, สถานะคิว, ประวัติคำสั่งล่าสุด (tok/s, TTFT, โทเคน, cache hit, MTP accept)
+แผงด้านขวาอ่านค่าจากเครื่องจริงทุก 2 วินาที (ทุก 1 วินาทีระหว่างกำลังสตรีมคำตอบ) แสดง VRAM, ความร้อน/พลังงานของ GPU, RAM, สถานะคิว, ประวัติคำสั่งล่าสุด (tok/s, TTFT, โทเคน, cache hit, DFlash-2 accept)
 
 - "คำสั่งทั้งหมด" และ "โทเคนสร้างรวม" เป็นยอดสะสมจากตัวนับ `totals` ของ Basalt
 - ค่าเฉลี่ย/สูงสุด คิดจากคำสั่งล่าสุดไม่เกิน 12 รายการที่ Basalt เก็บไว้
@@ -205,7 +205,7 @@ sequenceDiagram
 | `max-context` | 32,768 | context ต่อ slot |
 | `kv` | `nvfp4` | รูปแบบ KV cache |
 | `ple-io` | `ram` | |
-| `drafter` | `mtp` | ตัวร่าง speculative decoding (ใช้ส่วน `mtp` ที่อยู่ใน pack — pack นี้ไม่มีส่วน `dflash2`) |
+| `drafter` | `dflash2` | ตัวร่าง speculative decoding (ใช้ส่วน `dflash2` ที่อยู่ใน pack) |
 | `spec` | 8 | ความยาวร่างต่อรอบ |
 | `pool-affinity` | `auto` | |
 | `vision` | `dynamic` | เปิดการอ่านรูป |
@@ -223,8 +223,8 @@ sequenceDiagram
 | GPU | NVIDIA GeForce RTX 5060 Ti 16GB |
 | RAM | 96GB DDR5 |
 | OS | Windows 11 Pro |
-| โมเดล | Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS บน Basalt v0.10.0 + MTP |
-| ไฟล์โมเดล | `Qwen4-35B-A3B-TH-IQ3_XXS.basalt` ขนาด 40,233,661,422 ไบต์ (หน้าเว็บแสดง 37.47 GB) SHA-256 `a51bc50ab00592f3750ed76046513a074eae634e59180db97912efa05aae99c9` |
+| โมเดล | Qwen4-35B-A3B TH NVFP4 บน Basalt v0.10.0 + DFlash-2 |
+| ไฟล์โมเดล | `Qwen4-35B-A3B-TH-NVFP4.basalt` ขนาด 34,384,266,751 ไบต์ (หน้าเว็บแสดง 32.02 GB) SHA-256 `31066688abf671c71e30c5200ceeb955c7af0e269a035a2c806d1980848a36ea` |
 
 ## 5. Dependency
 
@@ -250,7 +250,7 @@ sequenceDiagram
 ### 6.2 ใช้ผ่าน Public API (OpenAI-compatible)
 
 - Base URL: `https://ai101.bcsmethai.com/v1`
-- Model: `Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS` (เซิร์ฟเวอร์ใช้โมเดลที่ Basalt โหลดอยู่เสมอ ไม่ว่าจะส่งชื่อใดมาในฟิลด์ `model`)
+- Model: `Qwen4-35B-A3B TH NVFP4` (เซิร์ฟเวอร์ใช้โมเดลที่ Basalt โหลดอยู่เสมอ ไม่ว่าจะส่งชื่อใดมาในฟิลด์ `model`)
 - API Key: ไม่ต้องใช้ (ใส่ `demo` ได้)
 - Endpoint: `GET /v1/models`, `POST /v1/chat/completions` (`stream` ไม่ส่งมา = `false`)
 
@@ -258,7 +258,7 @@ sequenceDiagram
 curl https://ai101.bcsmethai.com/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
+    "model": "Qwen4-35B-A3B TH NVFP4",
     "messages": [{"role": "user", "content": "สวัสดีครับ แนะนำตัวสั้นๆ"}],
     "max_tokens": 256,
     "temperature": 0.2,
@@ -303,9 +303,10 @@ curl https://ai101.bcsmethai.com/v1/chat/completions \
 | `start-winner.ps1` / `start-basalt.ps1` / `stop-server.ps1` | เปิด/ปิด Basalt ด้วยค่าที่ใช้จริง |
 | `test-all-ai101.py` | ชุดทดสอบระบบ 14 ข้อ |
 | `test-thai-ai101.py` | ชุดทดสอบภาษาไทย 44 กรณี (ตรวจอักษรต่างภาษาปนในคำตอบ) |
-| `evidence/` | ไฟล์ผลดิบของการวัดที่อ้างในหัวข้อ 8 |
+| `evidence/`, `th-nvfp4/evidence/` | ไฟล์ผลดิบของการวัดที่อ้างในหัวข้อ 8 |
+| `th-nvfp4/` | ขั้นตอนและสคริปต์สร้างไฟล์โมเดล (`PROMPT.md`, `rehead-thai-nvfp4.py`, `check-pack.py`) และชุดวัดความเร็ว (`speed_tasks.py`) |
 
-1. ติดตั้ง Basalt v0.10.0 และวางไฟล์โมเดล (pack ดาวน์โหลดได้จาก repo `hotdogs/Qwen4-35B-A3B-GSQ-RCO-TH-IQ3_XXS-Basalt` บน Hugging Face) แล้วแก้พาธในสคริปต์ (`$LabRoot`, `$BasaltExe`, `$Model`) ให้ตรงเครื่อง — ค่าใน repo เป็นพาธของเครื่องต้นฉบับ
+1. ติดตั้ง Basalt v0.10.0 และสร้างไฟล์โมเดลตามขั้นตอนใน [`th-nvfp4/PROMPT.md`](th-nvfp4/PROMPT.md) แล้วแก้พาธในสคริปต์ (`$LabRoot`, `$BasaltExe`, `$Model`) ให้ตรงเครื่อง — ค่าใน repo เป็นพาธของเครื่องต้นฉบับ
 2. ใน `web/server.py` ใส่ IP ของ reverse proxy แทน `<PROXY_IP_n>` (`ALLOWED_CLIENTS`, `TRUSTED_PROXIES`) ถ้าใช้ในเครื่องเดียวให้ลบค่าเหล่านั้นออก
 3. เปิดระบบ แล้วเข้า `http://127.0.0.1:8090`
 
@@ -358,39 +359,47 @@ python .\test-thai-ai101.py
 | 13 | Basalt :8080 Localhost-Only |
 | 14 | Local Background Services |
 
-ข้อ 1 ตรวจด้วยว่าไม่มีตัวเลขพิมพ์ตายตัวค้างในหน้า (`stale_numbers`) และจุด `data-live` มีครบ ข้อ 2 ตรวจบล็อก `limits` และตรวจว่าจำนวน slot ของคิวเว็บเท่ากับของเอนจิน ผลรัน: `14/14 PASSED` (`evidence/suite-2slot-live-numbers.txt`)
+ข้อ 1 ตรวจด้วยว่าไม่มีตัวเลขพิมพ์ตายตัวค้างในหน้า (`stale_numbers`) และจุด `data-live` มีครบ ข้อ 2 ตรวจบล็อก `limits` และตรวจว่าจำนวน slot ของคิวเว็บเท่ากับของเอนจิน ผลรัน: `14/14 PASSED` (`th-nvfp4/evidence/suite-14-after.txt`)
 
 ### ผลวัดความเร็ว (วัดจริงเมื่อ 20 ธ.ค. 2026 — จำนวนรอบน้อย ใช้เป็นแนวทาง ไม่ใช่ค่ารับประกัน)
 
-โจทย์ภาษาไทย คำตอบ 600 โทเคน, temperature 0, reasoning `low`, ยิงตรงที่ Basalt
+โจทย์ 8 ชนิด คำตอบไม่เกิน 600 โทเคน, temperature 0, reasoning `low`, ยิงตรงที่ Basalt ด้วย `th-nvfp4/speed_tasks.py` งานเดี่ยวชนิดละ 2 รอบ หน่วย tok/s คอลัมน์เทียบคือ pack IQ3_XXS + MTP (รุ่นแก้ภาษาไทยแบบ GGUF) วัดบนเครื่องเดียวกันด้วยสคริปต์เดียวกัน
 
-| สถานการณ์ | ผล | ไฟล์หลักฐาน |
+| งาน | โมเดลที่ใช้อยู่ (TH NVFP4 + DFlash-2) | pack IQ3_XXS + MTP |
 |---|---|---|
-| งานเดี่ยว (2 รอบ) | 143.3 และ 149.0 tok/s | `evidence/speed-2slot.txt` |
-| 2 งานพร้อมกัน (2 รอบ) | งานละ 98.7 – 102.8 tok/s, รวม 196.7 – 201.7 tok/s | `evidence/speed-2slot.txt` |
-| ทดลองเปิด 6 slot: 1 งาน (2 รอบ) | 144.6 และ 155.3 tok/s | `evidence/conc-th6.json` |
-| ทดลองเปิด 6 slot: 2 งานพร้อมกัน | งานละ 97.5 – 103.7 tok/s, รวม 188.5 – 194.2 tok/s | `evidence/conc-th6.json` |
-| ทดลองเปิด 6 slot: 4 งานพร้อมกัน | งานละ 61.0 – 64.3 tok/s, รวม 230.3 – 235.4 tok/s | `evidence/conc-th6.json` |
-| ทดลองเปิด 6 slot: 6 งานพร้อมกัน | งานละ 46.5 – 49.1 tok/s, รวม 268.7 – 272.3 tok/s | `evidence/conc-th6.json` |
+| ข้อความไทย | 178.7 – 202.9 | 144.3 – 162.1 |
+| โค้ด ERP | 206.3 – 218.2 | 136.4 – 155.5 |
+| JSON | 199.8 – 239.2 | 189.2 – 219.2 |
+| คณิต | 359.7 – 384.4 | 206.7 – 228.2 |
+| nodejs | 238.4 – 242.5 | 180.8 – 193.3 |
+| javascript | 286.9 – 303.7 | 171.5 – 188.7 |
+| typescript | 198.0 – 232.6 | 156.6 – 161.4 |
+| postgresql | 192.2 – 193.7 | 149.2 – 155.2 |
+| ข้อความไทย 2 งานพร้อมกัน (2 รอบ) | งานละ 136.2 – 166.1, รวม 271.9 – 302.5 | งานละ 92.2 – 104.1, รวม 183.9 – 204.3 |
 
-ความเร็วงานเดี่ยวที่ 2 slot กับ 6 slot อยู่ในช่วงเดียวกัน ระบบที่เปิดใช้งานจริงตั้งไว้ 2 slot
+ไฟล์หลักฐาน: `th-nvfp4/evidence/speed-after-th-nvfp4.json` (โมเดลที่ใช้อยู่) และ `th-nvfp4/evidence/speed-before-iq3-mtp.json` (pack IQ3_XXS + MTP) ระบบที่เปิดใช้งานจริงตั้งไว้ 2 slot
 
 ### ผลตรวจอักษรต่างภาษาปนในคำตอบภาษาไทย (20 ธ.ค. 2026)
 
-โจทย์ภาษาไทย 40 ข้อ ยิงตรงที่ Basalt ไม่ใส่ System Prompt นับคำตอบที่มีอักษรต่างภาษา (จีน ญี่ปุ่น เกาหลี ฯลฯ) ปนอย่างน้อย 1 ตัว
+โมเดลที่ใช้อยู่ ตรวจด้วยชุดทดสอบ `test-thai-ai101.py` 44 กรณี (ภาษาไทยล้วน 40 + ขอแปลเป็นภาษาจีน 2 + ชื่อเฉพาะ 2) ยิงตรงที่ Basalt ด้วย `presence_penalty` 1.5 ผล `PASSED` ทั้งสองรอบ
+
+| temperature | อักษรต่างภาษาปน | กรณีพิเศษผ่าน | error | เวลา | ไฟล์หลักฐาน |
+|---|---|---|---|---|---|
+| 0.2 | 0 / 40 | 4 / 4 | 0 | 206.1 วินาที | `th-nvfp4/evidence/test-thai-after.json` |
+| 0.7 | 0 / 40 | 4 / 4 | 0 | 306.6 วินาที | `th-nvfp4/evidence/test-thai-t07.json` |
+
+ค่าเทียบ: โจทย์ภาษาไทย 40 ข้อ ยิงตรงที่ Basalt ไม่ใส่ System Prompt นับคำตอบที่มีอักษรต่างภาษา (จีน ญี่ปุ่น เกาหลี ฯลฯ) ปนอย่างน้อย 1 ตัว
 
 | โมเดล | temperature | คำตอบที่มีอักษรต่างภาษาปน | ไฟล์หลักฐาน |
 |---|---|---|---|
 | Qwen4-35B-A3B NVFP4 (pack มาตรฐาน ไม่ได้ปรับแก้ภาษาไทย) | 0.2 | 30 / 40 | `evidence/leak-qwen4-nvfp4-t02.json` |
 | Qwen4-35B-A3B NVFP4 (pack มาตรฐาน ไม่ได้ปรับแก้ภาษาไทย) | 0.7 | 37 / 40 | `evidence/leak-qwen4-nvfp4.json` |
-| Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS (โมเดลที่ใช้อยู่) | 0.2 | 0 / 40 | `evidence/leak-th-iq3.json` |
-| Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS (โมเดลที่ใช้อยู่) | 0.7 | 1 / 40 | `evidence/leak-th-iq3-t07.json` |
-
-ชุดทดสอบ `test-thai-ai101.py` 44 กรณี (ภาษาไทยล้วน 40 + ขอแปลเป็นภาษาจีน 2 + ชื่อเฉพาะ 2) ที่ temperature 0.2 และ `presence_penalty` 1.5: `PASSED` — อักษรต่างภาษาปน 0 / 40, กรณีพิเศษผ่าน 4 / 4, error 0, ใช้เวลา 325.0 วินาที (`evidence/test-thai-result.json`)
+| pack IQ3_XXS + MTP (รุ่นแก้ภาษาไทยแบบ GGUF) | 0.2 | 0 / 40 | `evidence/leak-th-iq3.json` |
+| pack IQ3_XXS + MTP (รุ่นแก้ภาษาไทยแบบ GGUF) | 0.7 | 1 / 40 | `evidence/leak-th-iq3-t07.json` |
 
 ### เกม HTML
 
-ทดสอบกับโมเดลนี้ผ่านหน้าเว็บด้วยมือ (20 ธ.ค. 2026 ไม่มีไฟล์หลักฐานใน repo): OX, กวาดทุ่นระเบิด, จับคู่เปิดไพ่, ตีตัวตุ่น เกมละ 1 รอบ สร้างจบทั้งไฟล์และเปิดในกรอบ HTML Preview โดยไม่มี error ของสคริปต์ เกมกบข้ามถนนในภาพหัวข้อ 2.1 สร้างจากโมเดลนี้และแสดงหน้าเริ่มเกมได้ (ยังไม่ได้ทดสอบการเล่น) เกมอื่นยังไม่ได้ทดสอบกับโมเดลนี้ ผลแต่ละครั้งไม่เหมือนกันเพราะโมเดลเขียนโค้ดใหม่ทุกครั้ง
+เกมกบข้ามถนนในภาพหัวข้อ 2.1 และแอปคำนวณ VAT ในภาพหัวข้อ 2.5 สร้างจากโมเดลที่ใช้อยู่ผ่านหน้าเว็บจริง (20 ธ.ค. 2026) สร้างจบทั้งไฟล์และแสดงผลในกรอบ HTML Preview ได้ตามภาพ (เกมแสดงหน้าเริ่มเกม ยังไม่ได้ทดสอบการเล่น) เกมอื่นยังไม่ได้ทดสอบกับโมเดลนี้ ผลแต่ละครั้งไม่เหมือนกันเพราะโมเดลเขียนโค้ดใหม่ทุกครั้ง
 
 ## 9. Limitation
 
@@ -403,4 +412,5 @@ python .\test-thai-ai101.py
 - โมเดลอาจตอบผิดได้ (โดยเฉพาะภาษี/กฎหมาย/การแพทย์) ควรตรวจสอบก่อนนำไปใช้จริง
 - ป้ายตรวจภาษาไทยและ `test-thai-ai101.py` ตรวจเฉพาะการมีอักษรต่างภาษาปน ไม่ได้ตรวจความถูกต้องของเนื้อหาหรือการสะกด
 - ยังไม่ได้ทดสอบกับโมเดลนี้: prompt ยาวมาก และการตอบยาวจนชนเพดาน 32,768 โทเคน
+- ยังไม่ได้ตรวจคุณภาพคำตอบทั่วไปของไฟล์โมเดลนี้ นอกจากชุดภาษาไทย 44 กรณีและชุดระบบ 14 ข้อ (output head แบบ int8 ที่สร้างใหม่ปัดหยาบกว่าของ pack ทางการในบางแถว: ค่ากลาง 1.234 เท่า สูงสุด 3.733 เท่า)
 - ซอร์สใน repo ใช้พาธและค่าของเครื่องต้นฉบับ (เช่น `C:\AI\LLM-Speed-Lab`, ที่เก็บโมเดล) ต้องแก้ให้ตรงเครื่องตัวเองก่อนรัน และ IP ของ reverse proxy ถูกแทนด้วย `<PROXY_IP_n>`

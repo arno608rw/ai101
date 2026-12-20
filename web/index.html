@@ -883,8 +883,8 @@
     <div class="brand">
       <div class="logo">B</div>
       <div class="brand-text">
-        <h1>Basalt AI Playground — Qwen4-35B-A3B TH (MTP)</h1>
-        <div class="sub">เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · Basalt <span data-live="engine_version">--</span> · Local AI 100% · ภาษาไทยโดย <a class="credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF" target="_blank" rel="noopener noreferrer">อ.ชาญวิทย์ (Centillex · Wisp)</a></div>
+        <h1>Basalt AI Playground — Qwen4-35B-A3B TH (DFlash-2)</h1>
+        <div class="sub">เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · Basalt <span data-live="engine_version">--</span> · Local AI 100% · ภาษาไทยโดย <a class="credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-TH-NVFP4" target="_blank" rel="noopener noreferrer">อ.ชาญวิทย์ (Centillex · Wisp)</a></div>
       </div>
     </div>
     <div class="status-bar">
@@ -1012,8 +1012,8 @@
             </div>
             <div class="stack-pills">
               <span class="stack-pill"><span data-live="model_id">--</span> (<span data-live="model_size">--</span>)</span>
-              <span class="stack-pill">Basalt <span data-live="engine_version">--</span> + MTP</span>
-              <a class="stack-pill credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF" target="_blank" rel="noopener noreferrer">ภาษาไทย: อ.ชาญวิทย์ (Centillex · Wisp)</a>
+              <span class="stack-pill">Basalt <span data-live="engine_version">--</span> + DFlash-2</span>
+              <a class="stack-pill credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-TH-NVFP4" target="_blank" rel="noopener noreferrer">ภาษาไทย: อ.ชาญวิทย์ (Centillex · Wisp)</a>
               <span class="stack-pill">Vision dynamic</span>
               <span class="stack-pill">Python Proxy</span>
               <span class="stack-pill">Tailscale + Caddy HTTPS</span>
@@ -1109,7 +1109,7 @@
           <div class="kpi-box"><div class="k">ความเร็วสูงสุด</div><div class="v green" id="st-peak-tps">--</div></div>
           <div class="kpi-box"><div class="k">TTFT เฉลี่ย</div><div class="v" id="st-avg-ttft">--</div></div>
           <div class="kpi-box"><div class="k">Cache Hit เฉลี่ย</div><div class="v amber" id="st-avg-hit">--</div></div>
-          <div class="kpi-box" style="grid-column: span 2;"><div class="k">MTP Accept เฉลี่ย</div><div class="v" id="st-avg-draft">--</div></div>
+          <div class="kpi-box" style="grid-column: span 2;"><div class="k">DFlash-2 Accept เฉลี่ย</div><div class="v" id="st-avg-draft">--</div></div>
         </div>
       </div>
 
@@ -1125,7 +1125,7 @@
         <div class="card" style="padding:6px 8px;">
           <table class="req-table">
             <thead>
-              <tr><th>#</th><th>tok/s</th><th>TTFT</th><th>โทเคน</th><th>Cache</th><th>MTP</th></tr>
+              <tr><th>#</th><th>tok/s</th><th>TTFT</th><th>โทเคน</th><th>Cache</th><th>DFlash-2</th></tr>
             </thead>
             <tbody id="req-tbody">
               <tr><td colspan="6" class="muted-note">ยังไม่มีคำสั่ง</td></tr>
@@ -1147,11 +1147,11 @@
     <div class="modal-sec">
       <h3>1. ใช้อะไรทำ (Tech Stack จริงบนเครื่องลุงจืด)</h3>
       <div class="modal-grid">
-        <div class="modal-item"><strong>AI Model (ในเครื่อง)</strong><span><span data-live="model_id">--</span> (<span data-live="model_size">--</span>) แบบ MoE มี Vision + MTP ในไฟล์เดียว ไม่เรียก Cloud API</span></div>
+        <div class="modal-item"><strong>AI Model (ในเครื่อง)</strong><span><span data-live="model_id">--</span> (<span data-live="model_size">--</span>) แบบ MoE มี Vision + DFlash-2 ในไฟล์เดียว ไม่เรียก Cloud API</span></div>
         <div class="modal-item"><strong>Inference Engine</strong><span>Basalt <span data-live="engine_version">--</span> (Windows Native Blackwell SM120) · KV <span data-live="kv">--</span> · Adaptive Expert Cache (VRAM <span data-live="vram">--</span> + RAM <span data-live="ram">--</span>) · vision=dynamic</span></div>
         <div class="modal-item"><strong>Web &amp; ตัวแกะเอกสาร</strong><span>Python stdlib ThreadingHTTPServer + Vanilla HTML/CSS/JS (ไม่ใช้ CDN) · แกะไฟล์ด้วย Pillow, pypdf, openpyxl, zipfile/XML · ดึงค่าสดจาก nvidia-smi</span></div>
         <div class="modal-item"><strong>Sandbox &amp; ความปลอดภัย</strong><span>iframe sandbox + CSP ปิดเน็ตในหน้าตัวอย่าง · แกะไฟล์ผ่าน Isolated Subprocess จำกัด <span data-live="extract_timeout">--</span> (กัน ZIP/Image Bomb &amp; XXE) · กัน SSRF · ระบบคิว FIFO (รอสูงสุด <span data-live="queue_max_waiting">--</span> งาน · <span data-live="queue_max_per_ip">--</span> งาน/IP) + Rate Limit · Tailscale + Caddy HTTPS · พอร์ต AI ล็อกเฉพาะ localhost</span></div>
-        <div class="modal-item" style="grid-column: 1 / -1;"><strong>เครดิตภาษาไทย</strong><span>น้ำหนักโมเดลรุ่นแก้ภาษาไทย (ลดอักษรต่างภาษาปนในคำตอบภาษาไทย) โดย <a class="credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF" target="_blank" rel="noopener noreferrer">อ.ชาญวิทย์ (Centillex)</a> ด้วยเครื่องมือ <a class="credit-link" href="https://centillex-labs.github.io/wisp/" target="_blank" rel="noopener noreferrer">Wisp</a> · แปลงเป็นไฟล์ Basalt โดย hotdogs (Hugging Face) · Apache-2.0</span></div>
+        <div class="modal-item" style="grid-column: 1 / -1;"><strong>เครดิตภาษาไทย</strong><span>น้ำหนักโมเดลรุ่นแก้ภาษาไทย (ลดอักษรต่างภาษาปนในคำตอบภาษาไทย) โดย <a class="credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-TH-NVFP4" target="_blank" rel="noopener noreferrer">อ.ชาญวิทย์ (Centillex)</a> ด้วยเครื่องมือ <a class="credit-link" href="https://centillex-labs.github.io/wisp/" target="_blank" rel="noopener noreferrer">Wisp</a> · ไฟล์ Basalt: pack NVFP4 ทางการของ Basalt (jesdga) เปลี่ยนเฉพาะส่วนเลือกคำ (output head) เป็นของ อ.ชาญวิทย์ · Apache-2.0</span></div>
       </div>
     </div>
     <div class="modal-sec">
