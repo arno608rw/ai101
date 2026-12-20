@@ -1,0 +1,5 @@
+{"concurrent": 1, "per_request_tps": [143.3], "ttft_s": [0.0], "aggregate_tps": 143.1}
+{"concurrent": 1, "per_request_tps": [149.0], "ttft_s": [0.01], "aggregate_tps": 148.8}
+{"concurrent": 2, "per_request_tps": [101.1, 102.8], "ttft_s": [0.01, 0.01], "aggregate_tps": 201.7}
+{"concurrent": 2, "per_request_tps": [99.6, 98.7], "ttft_s": [0.0, 0.02], "aggregate_tps": 196.7}
+engine slots: 2 | ceiling 65536

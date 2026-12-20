@@ -20,7 +20,7 @@ WORKER_PATH = os.path.join(WEB_DIR, "extract_worker.py")
 BASALT_HOST = "127.0.0.1"
 BASALT_PORT = 8080
 BASALT_URL = f"http://{BASALT_HOST}:{BASALT_PORT}"
-MODEL_FILE_PATH = r"D:\AI-Models\LLM-Speed-Lab\basalt-nvfp4\Qwen4-35B-A3B-NVFP4.basalt"
+MODEL_FILE_PATH = r"D:\AI-Models\LLM-Speed-Lab\qwen4-th\Qwen4-35B-A3B-TH-IQ3_XXS.basalt"
 
 MAX_REQUEST_BYTES = 25 * 1024 * 1024
 MAX_MESSAGES = 30
@@ -36,6 +36,8 @@ ALLOWED_CLIENTS = {"127.0.0.1", "::1", "<PROXY_IP_1>", "<PROXY_IP_2>"}
 TRUSTED_PROXIES = {"127.0.0.1", "::1", "<PROXY_IP_2>"}
 ALLOWED_ROLES = {"system", "user", "assistant"}
 ALLOWED_EFFORTS = {"none", "low", "high", "xhigh"}
+# Qwen4 TH (GSQ-RCO IQ3_XXS) ตอบวนซ้ำ/ยาวไม่จบได้ที่ temperature ต่ำ — ผู้ทำโมเดล (Centillex) แนะนำ presence_penalty 1.5
+PRESENCE_PENALTY = 1.5
 DATA_IMAGE_RE = re.compile(r"^data:image/(?:jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=\s]+$", re.I)
 
 RATE_LIMIT_MAX_CHAT = 12
@@ -476,6 +478,15 @@ def fetch_all_stats() -> dict:
         "gpu": fetch_gpu_stats(),
         "ram": fetch_system_ram(),
         "queue": _queue.snapshot(),
+        # เพดานที่เซิร์ฟเวอร์ใช้บังคับจริง (ค่าคงที่ชุดเดียวกับที่ตรวจคำขอ) ให้หน้าเว็บแสดงจากค่านี้ ไม่พิมพ์ตายตัว
+        "limits": {
+            "rate_chat_per_window": RATE_LIMIT_MAX_CHAT,
+            "rate_window_s": int(RATE_LIMIT_WINDOW_S),
+            "max_tokens_api": MAX_TOKENS_CAP,
+            "max_tokens_chat": MAX_TOKENS_CAP_CHAT,
+            "extract_timeout_s": EXTRACT_TIMEOUT_S,
+            "presence_penalty": PRESENCE_PENALTY,
+        },
         "web_uptime_s": int(time.time() - _WEB_STARTED),
     }
 
@@ -656,7 +667,7 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/v1/models":
             h = fetch_basalt_health()
-            model_id = h.get("model_id") or "Qwen4-35B-A3B"
+            model_id = h.get("model_id") or "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS"
             self._send_json(200, {
                 "object": "list",
                 "data": [{
@@ -802,7 +813,7 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
                     return
 
             health = fetch_basalt_health()
-            model_name = health.get("model_id") or "Qwen4-35B-A3B"
+            model_name = health.get("model_id") or "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS"
             default_mt = 2048 if is_public_v1 else 4096
             try:
                 token_cap = MAX_TOKENS_CAP if is_public_v1 else MAX_TOKENS_CAP_CHAT
@@ -819,6 +830,7 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
                 "messages": clean_messages,
                 "max_tokens": max_tokens,
                 "temperature": temperature,
+                "presence_penalty": PRESENCE_PENALTY,
                 "stream": want_stream,
             }
             if want_stream:

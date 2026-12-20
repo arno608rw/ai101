@@ -105,7 +105,7 @@ def make_minimal_pdf(text: str = "AI101 PDF TEST 2026") -> bytes:
 
 
 def main():
-    # 1. GET / + Security Headers + 28 presets + Modals
+    # 1. GET / + Security Headers + 34 presets + Modals
     st, hdrs, html = http_json("GET", "/", timeout=15)
     preset_ids = [
         "logic", "bayes", "sec_audit", "vrp", "game_theory", "med_case",
@@ -114,6 +114,7 @@ def main():
         "html_dash", "html_calc", "html_game",
         "html_frog", "html_brick", "html_pong", "html_shooter",
         "html_mole", "html_memory", "html_ox", "html_mines",
+        "thai_history", "thai_shop", "thai_tech", "thai_letter", "thai_poem", "thai_china",
     ]
     missing_presets = [k for k in preset_ids if f'data-preset="{k}"' not in html]
     req_hdrs = ["x-content-type-options", "x-frame-options", "referrer-policy", "permissions-policy", "content-security-policy", "x-robots-tag"]
@@ -123,6 +124,10 @@ def main():
         m.group(1).strip() for m in re.finditer(r"<aside\b([^>]*)>(.*?)</aside>", html, re.S)
         if len(re.findall(r"<div\b", m.group(2))) != m.group(2).count("</div>")
     ]
+    # ตัวเลขในข้อความต้องเป็นค่าสดจาก /api/stats (data-live) ห้ามพิมพ์ตายตัวกลับมา
+    stale_numbers = [s for s in ("238.84", "239 รอบ", "37.47 GB", "Basalt v0.10.0", "RAM 96GB", "16GB", "12 ครั้ง/นาที", "≤ 8192") if s in html]
+    live_keys = ("engine_version", "model_id", "model_size", "gpu", "ram", "kv", "queue_max_waiting", "queue_max_per_ip", "rate_chat", "max_tokens_api", "avg_tok_s")
+    missing_live = [k for k in live_keys if f'data-live="{k}"' not in html]
     ok1 = (
         st == 200
         and 'data-theme="light"' in html
@@ -133,8 +138,10 @@ def main():
         and not missing_hdrs
         and html.count("<aside") == 2
         and not unbalanced_panels
+        and not stale_numbers
+        and not missing_live
     )
-    record("1. GET / + Security Headers + 28 Presets", ok1, f"HTTP {st}, missing_presets={missing_presets}, missing_hdrs={missing_hdrs}, unbalanced_panels={unbalanced_panels}")
+    record(f"1. GET / + Security Headers + {len(preset_ids)} Presets + Live Numbers", ok1, f"HTTP {st}, missing_presets={missing_presets}, missing_hdrs={missing_hdrs}, unbalanced_panels={unbalanced_panels}, stale_numbers={stale_numbers}, missing_live={missing_live}")
 
     # 2. GET /api/stats
     st, hdrs, raw = http_json("GET", "/api/stats", timeout=15)
@@ -149,12 +156,15 @@ def main():
         and bool(so.get("host", {}).get("cpu"))
         and bool(so.get("gpu", {}).get("ok"))
         and bool(so.get("ram", {}).get("ok"))
+        and all(isinstance(so.get("limits", {}).get(k), (int, float)) for k in ("rate_chat_per_window", "rate_window_s", "max_tokens_api", "max_tokens_chat", "extract_timeout_s"))
+        and so.get("queue", {}).get("max_active") == so.get("basalt", {}).get("live", {}).get("total_slots")
     )
     record(
         "2. GET /api/stats",
         ok2,
         f"HTTP {st}, local_only={so.get('host', {}).get('local_only')}, sandboxed={so.get('host', {}).get('sandboxed')}, "
-        f"images={so.get('basalt', {}).get('images')}, gpu_ok={so.get('gpu', {}).get('ok')}, ram_gb={so.get('ram', {}).get('total_gb')}",
+        f"images={so.get('basalt', {}).get('images')}, gpu_ok={so.get('gpu', {}).get('ok')}, ram_gb={so.get('ram', {}).get('total_gb')}, "
+        f"limits={so.get('limits')}, web_slots={so.get('queue', {}).get('max_active')}, engine_slots={so.get('basalt', {}).get('live', {}).get('total_slots')}",
     )
 
     # 3. OPTIONS /v1/chat/completions
@@ -166,7 +176,7 @@ def main():
     st, hdrs, raw = http_json("GET", "/v1/models", timeout=10)
     mo = json.loads(raw) if st == 200 else {}
     ids = [m.get("id") for m in mo.get("data", [])]
-    ok4 = st == 200 and hdrs.get("access-control-allow-origin") == "*" and "Qwen4-35B-A3B" in ids
+    ok4 = st == 200 and hdrs.get("access-control-allow-origin") == "*" and "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS" in ids
     record("4. GET /v1/models", ok4, f"HTTP {st}, ACAO={hdrs.get('access-control-allow-origin')}, models={ids}")
 
     # 5. POST /v1/chat/completions (stream=False)
@@ -175,7 +185,7 @@ def main():
         "POST",
         "/v1/chat/completions",
         {
-            "model": "Qwen4-35B-A3B",
+            "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
             "messages": [{"role": "user", "content": "ตอบสั้นๆ: 15% ของ 200 คือเท่าไร"}],
             "max_tokens": 128,
             "temperature": 0.1,
@@ -193,7 +203,7 @@ def main():
     req = urllib.request.Request(
         BASE + "/v1/chat/completions",
         data=json.dumps({
-            "model": "Qwen4-35B-A3B",
+            "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
             "messages": [{"role": "user", "content": "ตอบสั้นๆ 1 ประโยคว่ารันอยู่บนเครื่องใคร"}],
             "max_tokens": 128,
             "temperature": 0.1,
@@ -242,7 +252,7 @@ def main():
         "POST",
         "/v1/chat/completions",
         {
-            "model": "Qwen4-35B-A3B",
+            "model": "Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS",
             "messages": [{
                 "role": "user",
                 "content": [

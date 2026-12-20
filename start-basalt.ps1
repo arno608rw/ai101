@@ -1,10 +1,10 @@
 param(
-    [string]$Model = "D:\AI-Models\LLM-Speed-Lab\basalt-nvfp4\Qwen4-35B-A3B-NVFP4.basalt",
+    [string]$Model = "D:\AI-Models\LLM-Speed-Lab\qwen4-th\Qwen4-35B-A3B-TH-IQ3_XXS.basalt",
     [int]$Port = 8080,
     [int]$MaxContext = 16384,
     [string]$Kv = "nvfp4",
     [string]$PleIo = "ram",
-    [string]$Drafter = "dflash2",
+    [string]$Drafter = "mtp",
     [int]$Spec = -1,
     [int]$MaxRunning = 1,
     [bool]$FitMaxTokens = $false,

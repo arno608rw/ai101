@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Basalt AI Playground — Qwen4-35B-A3B NVFP4 (DFlash-2)</title>
+<title>Basalt AI Playground — Qwen4-35B-A3B TH (แก้ภาษาไทยโดย อ.ชาญวิทย์)</title>
 <script>
   try {
     if (localStorage.getItem("basalt_theme_v2") === "dark") {
@@ -179,6 +179,13 @@
   .preset-tag.hard { color: var(--tag-hard); background: var(--tag-hard-bg); }
   .preset-tag.biz { color: #0284c7; background: rgba(2,132,199,.12); }
   .preset-tag.html { color: #9333ea; background: rgba(147,51,234,.12); }
+  .preset-tag.thai { color: #059669; background: rgba(5,150,105,.12); }
+  .credit-link { color: var(--accent-2); font-weight: 600; text-decoration: none; }
+  .credit-link:hover { text-decoration: underline; }
+  /* ผลตรวจอักษรต่างภาษาหลังตอบโจทย์หมวดภาษาไทย */
+  .thai-check { width: fit-content; max-width: 100%; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 999px; border: 1px solid; animation: msgIn .24s ease-out; }
+  .thai-check.ok { color: #059669; border-color: rgba(5,150,105,.45); background: rgba(5,150,105,.10); }
+  .thai-check.bad { color: var(--danger); border-color: var(--danger); background: rgba(220,38,38,.08); }
 
   .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
   .field label {
@@ -876,8 +883,8 @@
     <div class="brand">
       <div class="logo">B</div>
       <div class="brand-text">
-        <h1>Basalt AI Playground — Qwen4-35B-A3B NVFP4 (DFlash-2)</h1>
-        <div class="sub">เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · Basalt v0.10.0 · Local AI 100%</div>
+        <h1>Basalt AI Playground — Qwen4-35B-A3B TH (MTP)</h1>
+        <div class="sub">เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · Basalt <span data-live="engine_version">--</span> · Local AI 100% · ภาษาไทยโดย <a class="credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF" target="_blank" rel="noopener noreferrer">อ.ชาญวิทย์ (Centillex · Wisp)</a></div>
       </div>
     </div>
     <div class="status-bar">
@@ -899,10 +906,10 @@
     <aside class="left-panel">
       <div>
         <div class="section-title">
-          <span>โจทย์ทดสอบ (28 ข้อ)</span>
+          <span>โจทย์ทดสอบ (<span id="preset-total">--</span> ข้อ)</span>
           <span style="display:inline-flex;align-items:center;gap:6px;">
             <button type="button" class="rand-btn" id="random-preset-btn" title="สุ่มโจทย์ทดสอบ 1 ข้อ">🎲 สุ่มเล่น</button>
-            <span id="preset-count" style="color:var(--muted);font-size:10.5px;">28 ข้อ</span>
+            <span id="preset-count" style="color:var(--muted);font-size:10.5px;">-- ข้อ</span>
           </span>
         </div>
         <div class="cat-tabs" id="cat-tabs">
@@ -911,9 +918,16 @@
           <button type="button" class="cat-tab" data-cat="biz">ธุรกิจ/บัญชี</button>
           <button type="button" class="cat-tab" data-cat="tech">โค้ด/ระบบ</button>
           <button type="button" class="cat-tab" data-cat="html">HTML/แอป</button>
+          <button type="button" class="cat-tab" data-cat="thai">ภาษาไทย</button>
         </div>
         <div class="preset-scroll">
           <div class="preset-list" id="preset-list">
+            <button class="preset-btn" data-preset="thai_history" data-cat="thai"><span>เล่าประวัติกรุงศรีอยุธยา</span><span class="preset-tag thai">เล่าเรื่อง</span></button>
+            <button class="preset-btn" data-preset="thai_shop" data-cat="thai"><span>ร้านโชห่วยต้องปรับตัวอย่างไร</span><span class="preset-tag thai">บทความ</span></button>
+            <button class="preset-btn" data-preset="thai_tech" data-cat="thai"><span>อธิบาย RAM / SSD / การ์ดจอ</span><span class="preset-tag thai">ศัพท์เทคนิค</span></button>
+            <button class="preset-btn" data-preset="thai_letter" data-cat="thai"><span>หนังสือเชิญประชุมผู้ถือหุ้น</span><span class="preset-tag thai">ภาษาทางการ</span></button>
+            <button class="preset-btn" data-preset="thai_poem" data-cat="thai"><span>แต่งกลอนแปด ฤดูฝน</span><span class="preset-tag thai">กลอน</span></button>
+            <button class="preset-btn" data-preset="thai_china" data-cat="thai"><span>ปรัชญาขงจื๊อ เต๋า และตรุษจีน</span><span class="preset-tag thai">หัวข้อจีน</span></button>
             <button class="preset-btn" data-preset="logic" data-cat="hard"><span>ปริศนาตรรกะ 5 เงื่อนไข</span><span class="preset-tag hard">ตรรกะ</span></button>
             <button class="preset-btn" data-preset="bayes" data-cat="hard"><span>โจทย์คณิตฯ Bayes + EV</span><span class="preset-tag hard">คณิตฯ</span></button>
             <button class="preset-btn" data-preset="sec_audit" data-cat="hard"><span>จับผิดโค้ด Race + SQLi + Float</span><span class="preset-tag hard">Security</span></button>
@@ -970,7 +984,7 @@
         </div>
         <div class="field">
           <label for="system-prompt">System Prompt</label>
-          <textarea id="system-prompt" class="sys">คุณคือโมเดล Qwen4-35B-A3B NVFP4 (DFlash-2) ที่รันแบบ Local AI 100% บนเครื่อง PC ผ่าน Basalt v0.10.0 (RTX 5060 Ti 16GB + Ultra 9 285K + DDR5 96GB) ไม่ได้รันบน Cloud ภายนอก เชี่ยวชาญการพัฒนา ERP (TypeScript, Node.js, PostgreSQL), บัญชีภาษีไทย, วิเคราะห์รูปภาพ/เอกสาร และการแก้ปัญหาซับซ้อน ตอบเป็นภาษาไทยหรืออังกฤษเท่านั้น ห้ามปนอักษรจีนโดยเด็ดขาด จัดรูปแบบ Markdown (หัวข้อ/ตาราง/โค้ด) สวยงาม หรือส่งบล็อก ```html เมื่อผู้ใช้ขอหน้าเว็บ/แดชบอร์ด</textarea>
+          <textarea id="system-prompt" class="sys">คุณคือโมเดล Qwen4-35B-A3B TH (รุ่นปรับแก้ภาษาไทยโดย อ.ชาญวิทย์ · Centillex) ที่รันแบบ Local AI 100% บนเครื่อง PC ผ่าน Basalt ไม่ได้รันบน Cloud ภายนอก เชี่ยวชาญการพัฒนา ERP (TypeScript, Node.js, PostgreSQL), บัญชีภาษีไทย, วิเคราะห์รูปภาพ/เอกสาร และการแก้ปัญหาซับซ้อน ตอบเป็นภาษาไทยหรืออังกฤษเท่านั้น ห้ามปนอักษรจีนโดยเด็ดขาด จัดรูปแบบ Markdown (หัวข้อ/ตาราง/โค้ด) สวยงาม หรือส่งบล็อก ```html เมื่อผู้ใช้ขอหน้าเว็บ/แดชบอร์ด</textarea>
         </div>
         <button class="btn-secondary" id="clear-btn" type="button">ล้างแชททั้งหมด</button>
       </div>
@@ -979,7 +993,7 @@
     <section class="chat-pane" id="drop-zone">
       <div id="messages">
         <div class="empty" id="empty-state">
-          <h2>พร้อมทดสอบ Basalt v0.10.0 + Qwen4-35B-A3B NVFP4</h2>
+          <h2>พร้อมทดสอบ Basalt <span data-live="engine_version">--</span> + Qwen4-35B-A3B TH</h2>
           <p>พิมพ์คำถาม, กดโจทย์ยากทางซ้าย หรือกด <strong>แนบไฟล์</strong> / ลากวาง / Ctrl+V วางรูปภาพ (Vision จริง) และเอกสาร PDF, DOCX, XLSX, CSV, TXT, โค้ด ได้ทันที</p>
           <div class="local-proof">✓ เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · รัน Local AI 100% ไม่เรียก Cloud API</div>
           <div class="spec-strip">
@@ -997,13 +1011,14 @@
               </span>
             </div>
             <div class="stack-pills">
-              <span class="stack-pill">Qwen4-35B-A3B NVFP4 (32.02 GB)</span>
-              <span class="stack-pill">Basalt v0.10.0 + DFlash-2</span>
+              <span class="stack-pill"><span data-live="model_id">--</span> (<span data-live="model_size">--</span>)</span>
+              <span class="stack-pill">Basalt <span data-live="engine_version">--</span> + MTP</span>
+              <a class="stack-pill credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF" target="_blank" rel="noopener noreferrer">ภาษาไทย: อ.ชาญวิทย์ (Centillex · Wisp)</a>
               <span class="stack-pill">Vision dynamic</span>
               <span class="stack-pill">Python Proxy</span>
               <span class="stack-pill">Tailscale + Caddy HTTPS</span>
             </div>
-            <div class="flow-line">เบราว์เซอร์ (HTTPS) → Caddy Reverse Proxy → Tailscale VPN (เข้ารหัส) → PC ลุงจืด → Basalt v0.10.0 (RTX 5060 Ti 16GB + RAM 96GB)</div>
+            <div class="flow-line">เบราว์เซอร์ (HTTPS) → Caddy Reverse Proxy → Tailscale VPN (เข้ารหัส) → PC ลุงจืด → Basalt <span data-live="engine_version">--</span> (<span data-live="gpu">--</span> + RAM <span data-live="ram">--</span>)</div>
           </div>
         </div>
       </div>
@@ -1069,7 +1084,7 @@
         <div class="section-title">สถานะ Basalt Engine</div>
         <div class="card">
           <div class="mini-row"><span>สถานะสด / ความเร็ว</span><strong id="st-live-state">--</strong></div>
-          <div class="mini-row"><span>คิวงานสด (FIFO)</span><strong id="st-queue">ว่าง (0 / 12)</strong></div>
+          <div class="mini-row"><span>คิวงานสด (FIFO)</span><strong id="st-queue">--</strong></div>
           <div class="mini-row"><span>Slot ที่ทำงานพร้อมกัน</span><strong id="st-slots">--</strong></div>
           <div class="mini-row"><span>รับงานพร้อมกัน (ทั้งระบบ / ต่อคน)</span><strong id="st-limits">--</strong></div>
           <div class="mini-row"><span>Context ต่อ slot (คำถาม + คำตอบ)</span><strong id="st-ctx">--</strong></div>
@@ -1087,19 +1102,19 @@
         <div class="section-title">สรุปสถิติการทำงาน</div>
         <div class="kpi-grid">
           <div class="kpi-sub" id="st-total-note">ยอดสะสม</div>
-          <div class="kpi-box"><div class="k">คำสั่งทั้งหมด</div><div class="v" id="st-reqs">0</div></div>
-          <div class="kpi-box"><div class="k">โทเคนสร้างรวม</div><div class="v" id="st-toks">0</div></div>
+          <div class="kpi-box"><div class="k">คำสั่งทั้งหมด</div><div class="v" id="st-reqs">--</div></div>
+          <div class="kpi-box"><div class="k">โทเคนสร้างรวม</div><div class="v" id="st-toks">--</div></div>
           <div class="kpi-sub" id="st-window-note">ค่าเฉลี่ย/สูงสุด จากคำสั่งล่าสุด</div>
           <div class="kpi-box"><div class="k">ความเร็วเฉลี่ย</div><div class="v green" id="st-avg-tps">--</div></div>
           <div class="kpi-box"><div class="k">ความเร็วสูงสุด</div><div class="v green" id="st-peak-tps">--</div></div>
           <div class="kpi-box"><div class="k">TTFT เฉลี่ย</div><div class="v" id="st-avg-ttft">--</div></div>
           <div class="kpi-box"><div class="k">Cache Hit เฉลี่ย</div><div class="v amber" id="st-avg-hit">--</div></div>
-          <div class="kpi-box" style="grid-column: span 2;"><div class="k">DFlash-2 Accept เฉลี่ย</div><div class="v" id="st-avg-draft">--</div></div>
+          <div class="kpi-box" style="grid-column: span 2;"><div class="k">MTP Accept เฉลี่ย</div><div class="v" id="st-avg-draft">--</div></div>
         </div>
       </div>
 
       <div>
-        <div class="section-title">กราฟความเร็ว 8 คำสั่งล่าสุด (tok/s)</div>
+        <div class="section-title">กราฟความเร็ว <span id="chart-count">--</span> คำสั่งล่าสุด (tok/s)</div>
         <div class="card">
           <div class="speed-chart" id="speed-chart"><div class="muted-note" style="width:100%;">ยังไม่มีข้อมูล</div></div>
         </div>
@@ -1110,7 +1125,7 @@
         <div class="card" style="padding:6px 8px;">
           <table class="req-table">
             <thead>
-              <tr><th>#</th><th>tok/s</th><th>TTFT</th><th>โทเคน</th><th>Cache</th><th>DFlash</th></tr>
+              <tr><th>#</th><th>tok/s</th><th>TTFT</th><th>โทเคน</th><th>Cache</th><th>MTP</th></tr>
             </thead>
             <tbody id="req-tbody">
               <tr><td colspan="6" class="muted-note">ยังไม่มีคำสั่ง</td></tr>
@@ -1132,16 +1147,17 @@
     <div class="modal-sec">
       <h3>1. ใช้อะไรทำ (Tech Stack จริงบนเครื่องลุงจืด)</h3>
       <div class="modal-grid">
-        <div class="modal-item"><strong>AI Model (ในเครื่อง)</strong><span>Qwen4-35B-A3B Official NVFP4 (32.02 GB) แบบ MoE มี Vision + DFlash-2 ในไฟล์เดียว ไม่เรียก Cloud API</span></div>
-        <div class="modal-item"><strong>Inference Engine</strong><span>Basalt v0.10.0 (Windows Native Blackwell SM120) · KV NVFP4 · Adaptive Expert Cache (VRAM + RAM 96GB) · vision=dynamic</span></div>
+        <div class="modal-item"><strong>AI Model (ในเครื่อง)</strong><span><span data-live="model_id">--</span> (<span data-live="model_size">--</span>) แบบ MoE มี Vision + MTP ในไฟล์เดียว ไม่เรียก Cloud API</span></div>
+        <div class="modal-item"><strong>Inference Engine</strong><span>Basalt <span data-live="engine_version">--</span> (Windows Native Blackwell SM120) · KV <span data-live="kv">--</span> · Adaptive Expert Cache (VRAM <span data-live="vram">--</span> + RAM <span data-live="ram">--</span>) · vision=dynamic</span></div>
         <div class="modal-item"><strong>Web &amp; ตัวแกะเอกสาร</strong><span>Python stdlib ThreadingHTTPServer + Vanilla HTML/CSS/JS (ไม่ใช้ CDN) · แกะไฟล์ด้วย Pillow, pypdf, openpyxl, zipfile/XML · ดึงค่าสดจาก nvidia-smi</span></div>
-        <div class="modal-item"><strong>Sandbox &amp; ความปลอดภัย</strong><span>iframe sandbox + CSP ปิดเน็ตในหน้าตัวอย่าง · แกะไฟล์ผ่าน Isolated Subprocess 15s (กัน ZIP/Image Bomb &amp; XXE) · กัน SSRF · ระบบคิว FIFO (รอสูงสุด 12 งาน · 2 งาน/IP) + Rate Limit · Tailscale + Caddy HTTPS · พอร์ต AI ล็อกเฉพาะ localhost</span></div>
+        <div class="modal-item"><strong>Sandbox &amp; ความปลอดภัย</strong><span>iframe sandbox + CSP ปิดเน็ตในหน้าตัวอย่าง · แกะไฟล์ผ่าน Isolated Subprocess จำกัด <span data-live="extract_timeout">--</span> (กัน ZIP/Image Bomb &amp; XXE) · กัน SSRF · ระบบคิว FIFO (รอสูงสุด <span data-live="queue_max_waiting">--</span> งาน · <span data-live="queue_max_per_ip">--</span> งาน/IP) + Rate Limit · Tailscale + Caddy HTTPS · พอร์ต AI ล็อกเฉพาะ localhost</span></div>
+        <div class="modal-item" style="grid-column: 1 / -1;"><strong>เครดิตภาษาไทย</strong><span>น้ำหนักโมเดลรุ่นแก้ภาษาไทย (ลดอักษรต่างภาษาปนในคำตอบภาษาไทย) โดย <a class="credit-link" href="https://huggingface.co/centillex/Qwen4-35B-A3B-GSQ-RCO-TH-GGUF" target="_blank" rel="noopener noreferrer">อ.ชาญวิทย์ (Centillex)</a> ด้วยเครื่องมือ <a class="credit-link" href="https://centillex-labs.github.io/wisp/" target="_blank" rel="noopener noreferrer">Wisp</a> · แปลงเป็นไฟล์ Basalt โดย hotdogs (Hugging Face) · Apache-2.0</span></div>
       </div>
     </div>
     <div class="modal-sec">
       <h3>2. ทำอย่างไร (4 ขั้นตอนจริง)</h3>
       <ol class="modal-steps">
-        <li><strong>Benchmark &amp; จูน 239 รอบ:</strong> เทียบ Basalt, PolyStrata และ llama.cpp ข้ามหลาย quantization จนได้ชุดที่เร็วที่สุดจริง <strong>238.84 tok/s</strong> (รันเดี่ยวบน ERP Coding)</li>
+        <li><strong>Benchmark &amp; จูน:</strong> เทียบ Basalt, PolyStrata และ llama.cpp ข้ามหลาย quantization ก่อนเลือกชุดที่ใช้ — ความเร็วจริงของโมเดลที่รันอยู่ตอนนี้ เฉลี่ย <strong><span data-live="avg_tok_s">--</span></strong> สูงสุด <strong><span data-live="peak_tok_s">--</span></strong> จาก <span data-live="window_requests">--</span> คำสั่งล่าสุด (ค่าสดที่เอนจินรายงาน ดูรายคำสั่งได้ในแผงสถิติ)</li>
         <li><strong>เปิด Native Vision &amp; แกะเอกสาร:</strong> เปิดโหมด <code>vision=dynamic</code> ในไฟล์โมเดลเดิม เพื่ออ่านรูปภาพตรงบน GPU และเขียน <code>/api/extract</code> แกะ PDF, Word, Excel, CSV, โค้ดในเครื่อง</li>
         <li><strong>สร้างหน้าเว็บทดสอบ:</strong> รองรับ Streaming SSE สด, ปุ่มแนบไฟล์/ลากวาง/Ctrl+V, โหมดสว่าง/มืด, ตาราง Markdown + Render หน้าเว็บ HTML แบบ Sandbox พร้อมแผงสถิติฮาร์ดแวร์สด</li>
         <li><strong>เปิดให้เพื่อนลองผ่าน HTTPS:</strong> เชื่อม PC ลุงจืดออกเว็บผ่าน Tailscale + Caddy Reverse Proxy โดยไม่ต้องเปิดพอร์ตเราเตอร์บ้านตรงๆ</li>
@@ -1153,8 +1169,8 @@
         <span class="flow-node">เบราว์เซอร์ (HTTPS)</span><span class="flow-arrow">→</span>
         <span class="flow-node">Caddy Proxy</span><span class="flow-arrow">→</span>
         <span class="flow-node">Tailscale VPN</span><span class="flow-arrow">→</span>
-        <span class="flow-node">PC ลุงจืด (RTX 5060 Ti + RAM 96GB)</span><span class="flow-arrow">→</span>
-        <span class="flow-node">Basalt v0.10.0</span><span class="flow-arrow">→</span>
+        <span class="flow-node">PC ลุงจืด (<span data-live="gpu">--</span> + RAM <span data-live="ram">--</span>)</span><span class="flow-arrow">→</span>
+        <span class="flow-node">Basalt <span data-live="engine_version">--</span></span><span class="flow-arrow">→</span>
         <span class="flow-node">สตรีมคำตอบกลับ</span>
       </div>
     </div>
@@ -1170,12 +1186,12 @@
     <div class="modal-sec">
       <div class="api-kv">
         <div class="modal-item"><strong>Base URL</strong><span>https://ai101.bcsmethai.com/v1</span></div>
-        <div class="modal-item"><strong>Model</strong><span>Qwen4-35B-A3B</span></div>
+        <div class="modal-item"><strong>Model</strong><span><span data-live="model_id">--</span></span></div>
         <div class="modal-item"><strong>API Key</strong><span>ไม่ต้องใช้ (ใส่ <code>demo</code> ได้)</span></div>
       </div>
       <div class="modal-item" style="margin-bottom:8px;">
         <strong>Endpoints &amp; ขีดจำกัด Sandbox</strong>
-        <span><code>GET /v1/models</code> · <code>POST /v1/chat/completions</code> (รองรับ <code>stream: true/false</code> และ Vision <code>data:image/*;base64</code>) · จำกัด 12 ครั้ง/นาที/IP · ระบบคิว FIFO รอสูงสุด 12 งาน (2 งาน/IP) · <code>max_tokens ≤ 8192</code> · บล็อก image URL ภายนอก/<code>file://</code></span>
+        <span><code>GET /v1/models</code> · <code>POST /v1/chat/completions</code> (รองรับ <code>stream: true/false</code> และ Vision <code>data:image/*;base64</code>) · จำกัด <span data-live="rate_chat">--</span> ครั้ง/<span data-live="rate_window">--</span> วินาที/IP · ระบบคิว FIFO รอสูงสุด <span data-live="queue_max_waiting">--</span> งาน (<span data-live="queue_max_per_ip">--</span> งาน/IP) · <code>max_tokens ≤ <span data-live="max_tokens_api">--</span></code> · บล็อก image URL ภายนอก/<code>file://</code></span>
       </div>
     </div>
     <div class="modal-sec" style="margin-bottom:0;">
@@ -1192,7 +1208,7 @@
           <pre id="code-curl">curl https://ai101.bcsmethai.com/v1/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
-    "model": "Qwen4-35B-A3B",
+    "model": "<span data-live="model_id">--</span>",
     "messages": [{"role": "user", "content": "สวัสดีครับ แนะนำตัวสั้นๆ"}],
     "max_tokens": 256,
     "temperature": 0.2,
@@ -1212,7 +1228,7 @@ client = OpenAI(
 )
 
 resp = client.chat.completions.create(
-    model="Qwen4-35B-A3B",
+    model="<span data-live="model_id">--</span>",
     messages=[{"role": "user", "content": "เขียน SQL สรุปยอดขายรายเดือน PostgreSQL"}],
     max_tokens=512,
     temperature=0.2,
@@ -1227,7 +1243,7 @@ print(resp.choices[0].message.content)</pre>
   method: "POST",
   headers: { "Content-Type": "application/json" },
   body: JSON.stringify({
-    model: "Qwen4-35B-A3B",
+    model: "<span data-live="model_id">--</span>",
     messages: [{ role: "user", content: "คำนวณ VAT 7% จาก 10,000 บาท" }],
     max_tokens: 256,
     stream: false,
@@ -1241,7 +1257,7 @@ console.log(data.choices[0].message.content);</pre>
         <div class="code-wrap">
           <div class="code-head"><span>json</span><button type="button" class="copy-btn api-copy" data-target="code-vision">คัดลอก</button></div>
           <pre id="code-vision">{
-  "model": "Qwen4-35B-A3B",
+  "model": "<span data-live="model_id">--</span>",
   "messages": [
     {
       "role": "user",
@@ -1263,6 +1279,13 @@ console.log(data.choices[0].message.content);</pre>
 <script>
 (() => {
   const PRESETS = {
+    // thai — แบบทดสอบภาษาไทย (หลังตอบจะตรวจอักษรต่างภาษาปนให้อัตโนมัติ)
+    thai_history: "เล่าประวัติศาสตร์กรุงศรีอยุธยาตั้งแต่สถาปนาจนเสียกรุงครั้งที่ 2 แบบเล่าเรื่องให้เพื่อนฟัง ความยาวประมาณ 5 ย่อหน้า",
+    thai_shop: "อธิบายว่าร้านโชห่วยคืออะไร ต่างจากร้านสะดวกซื้ออย่างไร และเจ้าของร้านควรปรับตัวอย่างไรให้อยู่รอด เขียนเป็นบทความสั้น 4 ย่อหน้า",
+    thai_tech: "อธิบายให้คนทั่วไปเข้าใจว่า RAM, SSD และการ์ดจอ (GPU) ต่างกันอย่างไร และแต่ละอย่างมีผลกับความเร็วคอมพิวเตอร์อย่างไร ยกตัวอย่างเปรียบเทียบกับของใช้ในบ้าน",
+    thai_letter: "ร่างหนังสือเชิญประชุมสามัญผู้ถือหุ้นประจำปีของบริษัทจำกัดแบบเป็นทางการ มีวาระการประชุม 4 วาระ ใช้ภาษาราชการ",
+    thai_poem: "แต่งกลอนแปด 3 บท เรื่องฤดูฝนในชนบทไทย แล้วอธิบายสัมผัสนอกและสัมผัสในของบทแรกสั้นๆ",
+    thai_china: "เปรียบเทียบปรัชญาขงจื๊อกับลัทธิเต๋า ยกคำสอนสำคัญของแต่ละสำนัก 3 ข้อ แล้วเล่าประวัติเทศกาลตรุษจีนสั้นๆ",
     // hard
     logic: "แก้ปริศนาตรรกะนี้พร้อมพิสูจน์ทีละขั้นและสรุปเป็นตาราง Markdown:\nมีทีม 5 คน (กิตติ, นิด, ปอ, มาย, อาร์ม) นั่งเรียง 1-5 จากซ้ายไปขวา ทำงาน 5 แผนก (บัญชี, คลัง, ขาย, ไอที, จัดซื้อ) และดื่มเครื่องดื่ม 5 ชนิด (กาแฟ, ชาเขียว, โกโก้, น้ำส้ม, น้ำเปล่า):\n1. คนที่อยู่แผนกบัญชีนั่งช่อง 1 และไม่ดื่มกาแฟ\n2. นิดดื่มชาเขียวและนั่งติดกับคนที่อยู่แผนกไอที (อยู่ทางขวาของไอที)\n3. ปอนั่งช่องตรงกลาง (3) และอยู่แผนกขาย\n4. คนที่ดื่มโกโก้นั่งช่อง 5 และไม่ใช่กิตติ\n5. อาร์มอยู่แผนกคลังและดื่มน้ำส้ม ไม่นั่งช่อง 2\n6. กิตติไม่ได้ดื่มน้ำเปล่าและไม่ได้อยู่แผนกบัญชี\nจงหาว่าใครนั่งช่องไหน แผนกอะไร ดื่มอะไร (ตรวจสอบทุกเงื่อนไขให้ครบ)",
     bayes: "โรงงานผลิตชิ้นส่วนอิเล็กทรอนิกส์ มีอัตราของเสียจริง 2% เครื่องตรวจ QC มีความไว (จับของเสียได้) 95% และความแม่นยำ (ผ่านของดีได้) 92%\n- ค่าตรวจ 10 บาท/ชิ้น\n- ถ้าปล่อยของเสียหลุดถึงลูกค้า เสียหาย 800 บาท/ชิ้น\n- ถ้าเครื่องแจ้งเสียแล้วทิ้งของดี เสียหาย 150 บาท/ชิ้น\nให้คำนวณด้วยทฤษฎี Bayes ทีละขั้นว่า:\n1. เมื่อเครื่องแจ้ง 'เสีย' โอกาสที่จะเป็นของเสียจริงคือกี่ %?\n2. Expected Cost ต่อชิ้นเมื่อ 'เชื่อเครื่องทิ้งทันที' เทียบกับ 'ส่งคนตรวจซ้ำ (ค่าแรง 30 บาท/ชิ้น แม่นยำ 100%)'\n3. สรุปเป็นตารางเปรียบเทียบและฟันธงแนวทางที่คุ้มที่สุด",
@@ -1308,6 +1331,8 @@ console.log(data.choices[0].message.content);</pre>
     streaming: false,
     statsTimer: null,
     uploading: false,
+    sysSpecFilled: false, // เติมสเปกเครื่องจากค่าสดลง System Prompt แล้วหรือยัง
+    thaiCheck: "", // key ของโจทย์หมวดภาษาไทยที่เพิ่งกด (ใช้ตรวจคำตอบถัดไป 1 ครั้ง)
   };
 
   const el = (id) => document.getElementById(id);
@@ -1635,6 +1660,9 @@ console.log(data.choices[0].message.content);</pre>
   });
 
   const presetBtns = Array.from(document.querySelectorAll(".preset-btn"));
+  // จำนวนโจทย์นับจากปุ่มจริงบนหน้า ไม่พิมพ์ตัวเลขตายตัว
+  el("preset-total").textContent = String(presetBtns.length);
+  el("preset-count").textContent = `${presetBtns.length} ข้อ`;
   document.querySelectorAll(".cat-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
       const cat = tab.dataset.cat;
@@ -1662,7 +1690,10 @@ console.log(data.choices[0].message.content);</pre>
       }
       promptEl.value = text;
       promptEl.dispatchEvent(new Event("input"));
-      if (!sendBtn.disabled) sendMessage();
+      if (!sendBtn.disabled) {
+        state.thaiCheck = key.startsWith("thai_") ? key : "";
+        sendMessage();
+      }
     });
   });
 
@@ -1918,7 +1949,7 @@ console.log(data.choices[0].message.content);</pre>
     wrap.className = "msg " + role;
     const roleEl = document.createElement("div");
     roleEl.className = "role";
-    roleEl.textContent = role === "user" ? "คุณ" : "Basalt · Qwen4-35B-A3B NVFP4";
+    roleEl.textContent = role === "user" ? "คุณ" : "Basalt · Qwen4-35B-A3B TH";
     const bubble = document.createElement("div");
     bubble.className = "bubble";
 
@@ -2036,6 +2067,20 @@ console.log(data.choices[0].message.content);</pre>
     return { body: text.slice(0, at).trimEnd(), questions };
   }
 
+  // แบบทดสอบภาษาไทย: หลังตอบโจทย์หมวด "ภาษาไทย" ตรวจว่ามีอักษรต่างภาษาปนในคำตอบหรือไม่ (ช่วงอักษรเดียวกับ test-thai-ai101.py)
+  const THAI_FOREIGN_RE = /[\u0400-\u052f\u0590-\u06ff\u0900-\u0dff\u1100-\u11ff\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uff00-\uffef]+/g;
+
+  function renderThaiCheck(msgEl, answer) {
+    const runs = answer.match(THAI_FOREIGN_RE) || [];
+    const count = runs.reduce((n, r) => n + r.length, 0);
+    const row = document.createElement("div");
+    row.className = "thai-check " + (count ? "bad" : "ok");
+    row.textContent = count
+      ? `✗ ตรวจภาษาไทย: พบอักษรต่างภาษาปน ${count} ตัว — ${Array.from(new Set(runs)).slice(0, 5).join(" ")}`
+      : `✓ ตรวจภาษาไทย: ไม่พบอักษรต่างภาษาปน (ตรวจ ${answer.length.toLocaleString()} ตัวอักษร)`;
+    msgEl.appendChild(row);
+  }
+
   function renderFollowUps(msgEl, questions) {
     if (!questions.length) return;
     const row = document.createElement("div");
@@ -2062,6 +2107,8 @@ console.log(data.choices[0].message.content);</pre>
 
   async function sendMessage() {
     let userText = promptEl.value.trim();
+    const thaiKey = state.thaiCheck;
+    state.thaiCheck = "";
     const sentAtts = [...state.attachments];
     if (!userText && !sentAtts.length) return;
     if (!userText && sentAtts.length) {
@@ -2229,6 +2276,7 @@ console.log(data.choices[0].message.content);</pre>
         const answer = body || fullContent;
         renderFormattedContent(ui.contentBox, answer, true);
         state.history.push({ role: "assistant", content: answer });
+        if (thaiKey) renderThaiCheck(ui.wrap, answer);
         renderFollowUps(ui.wrap, questions);
       } else if (fullReasoning) {
         ui.contentBox.textContent = "(โมเดลใช้ token ทั้งหมดในกระบวนการคิด — ลองเพิ่ม Max Tokens หรือเลือก none/low)";
@@ -2271,6 +2319,7 @@ console.log(data.choices[0].message.content);</pre>
   function renderChart(recent) {
     const chart = el("speed-chart");
     const items = [...recent].filter((r) => r.decode_tok_s != null).slice(0, 8).reverse();
+    el("chart-count").textContent = String(items.length);
     if (!items.length) {
       chart.innerHTML = '<div class="muted-note" style="width:100%;">ยังไม่มีข้อมูล</div>';
       return;
@@ -2467,6 +2516,51 @@ console.log(data.choices[0].message.content);</pre>
     return `${s} วินาที`;
   }
 
+  // ตัวเลขในข้อความทั่วหน้า (เวอร์ชัน/ขนาดไฟล์/สเปก/เพดาน/ความเร็ว) ไม่พิมพ์ตายตัว: ทุกจุดที่มี data-live เติมจาก /api/stats รอบล่าสุด
+  function liveFacts(data) {
+    const h = data.host || {}, b = data.basalt || {}, g = data.gpu || {}, q = data.queue || {}, lim = data.limits || {};
+    const eng = b.engine || {}, sum = b.summary || {};
+    const num = (v, unit, digits) => (v == null ? null : `${digits == null ? v : Number(v).toFixed(digits)}${unit}`);
+    return {
+      engine_version: eng.version ? `v${eng.version}` : null,
+      model_id: b.model_id || null,
+      model_size: num(h.model_size_gb, " GB", 2),
+      cpu: h.cpu || null,
+      gpu: h.gpu_name ? `${h.gpu_name.replace(/^NVIDIA GeForce /, "")}${h.gpu_vram_gb != null ? ` ${h.gpu_vram_gb} GB` : ""}` : null,
+      vram: g.vram_total_mib != null ? `${(g.vram_total_mib / 1024).toFixed(1)} GB` : null,
+      ram: num(h.ram_total_gb, " GB"),
+      kv: eng.kv ? String(eng.kv).toUpperCase() : null,
+      queue_max_waiting: num(q.max_waiting, ""),
+      queue_max_per_ip: num(q.max_per_ip, ""),
+      rate_chat: num(lim.rate_chat_per_window, ""),
+      rate_window: num(lim.rate_window_s, ""),
+      max_tokens_api: num(lim.max_tokens_api, ""),
+      extract_timeout: num(lim.extract_timeout_s, " วินาที"),
+      avg_tok_s: num(sum.avg_decode_tok_s, " tok/s", 1),
+      peak_tok_s: num(sum.peak_decode_tok_s, " tok/s", 1),
+      window_requests: num(sum.window_requests, ""),
+    };
+  }
+
+  // System Prompt: เติมสเปกเครื่องจากค่าสดครั้งแรกที่โหลดสถิติได้ (เฉพาะเมื่อผู้ใช้ยังไม่ได้แก้ประโยคนั้นเอง)
+  const SYS_SPEC_MARK = "ผ่าน Basalt ไม่ได้รันบน Cloud ภายนอก";
+  function fillSystemPromptSpec(facts) {
+    if (state.sysSpecFilled || !facts.engine_version || !facts.cpu || !facts.gpu || !facts.ram) return;
+    state.sysSpecFilled = true;
+    const box = el("system-prompt");
+    if (!box.value.includes(SYS_SPEC_MARK)) return;
+    box.value = box.value.replace(SYS_SPEC_MARK, `ผ่าน Basalt ${facts.engine_version} (${facts.cpu} + ${facts.gpu} + RAM ${facts.ram}) ไม่ได้รันบน Cloud ภายนอก`);
+  }
+
+  function applyLiveFacts(data) {
+    const facts = liveFacts(data);
+    document.querySelectorAll("[data-live]").forEach((node) => {
+      const value = facts[node.dataset.live];
+      node.textContent = value == null ? "--" : value;
+    });
+    fillSystemPromptSpec(facts);
+  }
+
   async function pollStats() {
     try {
       const r = await fetch("/api/stats", { cache: "no-store" });
@@ -2476,6 +2570,7 @@ console.log(data.choices[0].message.content);</pre>
       const g = data.gpu || {};
       const m = data.ram || {};
       const q = data.queue || {};
+      applyLiveFacts(data);
 
       if (h.cpu) {
         const gpuLabel = h.gpu_name ? `${h.gpu_name}${h.gpu_vram_gb ? " " + h.gpu_vram_gb + "GB" : ""}${h.gpu_driver ? " · drv " + h.gpu_driver : ""}` : "--";
@@ -2505,7 +2600,7 @@ console.log(data.choices[0].message.content);</pre>
           ? `กำลังทำงาน · รอคิว ${q.waiting}`
           : (isBusy ? `กำลังทำงาน (${liveState})` : `พร้อมใช้งาน (${b.state || "loaded"})`);
         state.modelId = b.model_id || state.modelId;
-        el("model-badge").textContent = "Model: " + (b.model_id || "Qwen4-35B-A3B");
+        el("model-badge").textContent = "Model: " + (b.model_id || "--");
       } else {
         dot.className = "dot err";
         txt.textContent = "ออฟไลน์";
@@ -2642,6 +2737,7 @@ console.log(data.choices[0].message.content);</pre>
       renderChart(b.recent_requests || []);
       renderTable(b.recent_requests || []);
     } catch {
+      applyLiveFacts({}); // โหลดค่าสดไม่ได้ = แสดง -- ไม่ค้างตัวเลขเก่า
       el("status-dot").className = "dot err";
       el("status-text").textContent = "ออฟไลน์";
     }

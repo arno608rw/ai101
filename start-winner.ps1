@@ -13,12 +13,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 $LabRoot = "C:\AI\LLM-Speed-Lab"
-$Model = "D:\AI-Models\LLM-Speed-Lab\basalt-nvfp4\Qwen4-35B-A3B-NVFP4.basalt"
+$Model = "D:\AI-Models\LLM-Speed-Lab\qwen4-th\Qwen4-35B-A3B-TH-IQ3_XXS.basalt"
 $Log = Join-Path $LabRoot "logs\winner-server.log"
 
 Write-Host "=== Starting LLM-Speed-Lab Winner ==="
-Write-Host "Engine: Basalt v0.10.0 (Windows Native) | Model: Qwen4-35B-A3B Official NVFP4"
-Write-Host "Config: drafter=dflash2 spec=$Spec kv=$Kv ple-io=$PleIo pool-affinity=auto max-context=$MaxContext"
+Write-Host "Engine: Basalt v0.10.0 (Windows Native) | Model: Qwen4-35B-A3B GSQ-RCO TH IQ3_XXS (Thai fix by Centillex Wisp, Basalt pack by hotdogs)"
+Write-Host "Config: drafter=mtp max-running=$MaxRunning spec=$Spec kv=$Kv ple-io=$PleIo pool-affinity=auto max-context=$MaxContext"
 Write-Host "API:    http://127.0.0.1:$Port/v1  (OpenAI-compatible, localhost only)"
 
 & "$LabRoot\start-basalt.ps1" `
@@ -27,7 +27,7 @@ Write-Host "API:    http://127.0.0.1:$Port/v1  (OpenAI-compatible, localhost onl
     -MaxContext $MaxContext `
     -Kv $Kv `
     -PleIo $PleIo `
-    -Drafter "dflash2" `
+    -Drafter "mtp" `
     -Spec $Spec `
     -PoolAffinity "auto" `
     -Vision $Vision `
