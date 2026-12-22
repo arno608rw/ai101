@@ -20,11 +20,13 @@ WORKER_PATH = os.path.join(WEB_DIR, "extract_worker.py")
 BASALT_HOST = "127.0.0.1"
 BASALT_PORT = 8080
 BASALT_URL = f"http://{BASALT_HOST}:{BASALT_PORT}"
-MODEL_FILE_PATH = r"D:\AI-Models\LLM-Speed-Lab\qwen4-th-nvfp4\Qwen4-35B-A3B-TH-NVFP4.basalt"
+DEFAULT_MODEL_ID = "Qwen4-35B-A3B TH NVFP4"
+MODEL_FILE_PATH = os.environ.get("AI101_MODEL_PATH", r"D:\AI-Models\LLM-Speed-Lab\qwen4-th-nvfp4\Qwen4-35B-A3B-TH-NVFP4.basalt")
 
 MAX_REQUEST_BYTES = 25 * 1024 * 1024
 MAX_MESSAGES = 30
 MAX_TOTAL_TEXT_CHARS = 100_000
+MAX_API_TEXT_CHARS = 500_000
 MAX_IMAGES_PER_REQUEST = 3
 MAX_TOKENS_CAP = 8192  # เพดานของ Public API (/v1)
 MAX_TOKENS_CAP_CHAT = 32768  # เพดานของหน้าเว็บ (/api/chat) = max-context ของ Basalt ซึ่งเปิด fit-max-tokens ไว้
@@ -48,7 +50,7 @@ _chat_buckets: dict[str, list[float]] = {}
 _extract_buckets: dict[str, list[float]] = {}
 QUEUE_MAX_WAITING = 12
 QUEUE_MAX_PER_IP = 2
-QUEUE_MAX_ACTIVE = 2  # ต้องเท่ากับ max-running ของ Basalt (start-winner.ps1) ถ้าเกิน งานจะไปรอคิวซ้อนใน Basalt โดยผู้ใช้ไม่เห็นลำดับ
+QUEUE_MAX_ACTIVE = int(os.environ.get("AI101_MAX_RUNNING", "2"))  # ต้องเท่ากับ max-running ของ Basalt (start-winner.ps1) ถ้าเกิน งานจะไปรอคิวซ้อนใน Basalt โดยผู้ใช้ไม่เห็นลำดับ
 QUEUE_WAIT_TIMEOUT_S = 600.0  # งานยาวสุดเกือบ 32768 โทเคนใช้เวลาหลายนาที คนถัดไปในคิวจึงต้องรอได้นานกว่านั้น
 _host_spec_cache: dict | None = None
 
@@ -194,6 +196,15 @@ class MEMORYSTATUSEX(ctypes.Structure):
 
 def fetch_system_ram() -> dict:
     try:
+        if sys.platform.startswith("linux"):
+            with open("/proc/meminfo", encoding="ascii") as f:
+                values = dict(line.split(":", 1) for line in f)
+            total = int(values["MemTotal"].split()[0])
+            available = int(values["MemAvailable"].split()[0])
+            used = total - available
+            return {"ok": True, "used_gb": round(used / 1048576, 2),
+                    "total_gb": round(total / 1048576, 2),
+                    "percent": round(used / total * 100, 1)}
         ms = MEMORYSTATUSEX()
         ms.dwLength = ctypes.sizeof(ms)
         if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms)):
@@ -253,6 +264,12 @@ def get_host_spec() -> dict:
             ) as k:
                 cpu_name = str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip()
         except Exception:
+            pass
+    elif sys.platform.startswith("linux"):
+        try:
+            with open("/proc/cpuinfo", encoding="ascii") as f:
+                cpu_name = next(line.split(":", 1)[1].strip() for line in f if line.startswith("model name"))
+        except (OSError, StopIteration):
             pass
     cpu_cores = os.cpu_count() or 0
     cpu_display = f"{cpu_name} ({cpu_cores} เธรด)" if cpu_cores else cpu_name
@@ -491,28 +508,118 @@ def fetch_all_stats() -> dict:
     }
 
 
-def sanitize_messages(raw_messages: object) -> tuple[list[dict] | None, str | None]:
+XRAY_CACHE_S = 0.5
+_xray_lock = threading.Lock()
+_xray_cache: tuple[float, dict] = (0.0, {"ok": False})
+
+
+def _num(v: object) -> int | float | None:
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) else None
+
+
+def _nums(src: object, keys: tuple[str, ...]) -> dict:
+    src = src if isinstance(src, dict) else {}
+    return {k: _num(src.get(k)) for k in keys}
+
+
+def _build_xray() -> dict:
+    """ค่าสดของเครื่องสำหรับโหมดผ่าเครื่อง: คัดเฉพาะตัวเลข ไม่ส่งข้อความ/ที่อยู่/รหัสงานของผู้ใช้คนใด"""
+    with urllib.request.urlopen(f"{BASALT_URL}/metrics", timeout=2) as r:
+        m = json.loads(r.read().decode("utf-8", errors="replace"))
+    with urllib.request.urlopen(f"{BASALT_URL}/slots", timeout=2) as r:
+        raw_slots = json.loads(r.read().decode("utf-8", errors="replace"))
+    engine, live, emap = m.get("engine") or {}, m.get("live") or {}, m.get("experts_map") or {}
+    gpu = ((m.get("hardware") or {}).get("gpus") or [{}])[0]
+    slots = []
+    for s in raw_slots:
+        slots.append({
+            "busy": bool(s.get("is_processing")),
+            **_nums(s, ("tok_s", "generated", "ttft_s", "drafts_offered", "drafts_accepted")),
+            "accept_pos": [_num(v) for v in (s.get("accept_pos") or [])],
+            "hit": _nums(s.get("hit"), ("vram", "lookups_s", "ram_s")),
+        })
+    return {
+        "ok": True,
+        "engine": {
+            **_nums(engine, ("expert_slots", "expert_total", "spec", "max_context")),
+            **{k: str(engine.get(k) or "")[:80] for k in ("version", "quant", "kv")},
+        },
+        "live": {
+            "tok_s": _num(live.get("tok_s")),
+            "active": _num((live.get("slots") or {}).get("active")),
+            "total": _num((live.get("slots") or {}).get("total")),
+        },
+        "gpu": {
+            **_nums(gpu, ("util", "temp", "power", "pcie_rx_mb", "sm_clock")),
+            "parts": _nums(gpu.get("vram_parts"), ("experts",)),
+        },
+        "slots": slots,
+        "map": {
+            "total": _num(emap.get("total")),
+            **{k: [_num(v) for v in (emap.get(k) or [])] for k in ("tier", "routed", "recent")},
+        },
+    }
+
+
+def fetch_xray() -> dict:
+    """ผู้ชมหลายคนใช้ผลชุดเดียวกัน: ถาม Basalt ไม่เกิน 2 ครั้ง/วินาทีไม่ว่าเปิดดูกี่จอ"""
+    global _xray_cache
+    with _xray_lock:
+        if time.monotonic() - _xray_cache[0] >= XRAY_CACHE_S:
+            try:
+                data = _build_xray()
+            except Exception as e:
+                data = {"ok": False, "error": type(e).__name__}
+            _xray_cache = (time.monotonic(), data)
+        return _xray_cache[1]
+
+
+def sanitize_messages(raw_messages: object, allow_tools=False) -> tuple[list[dict] | None, str | None]:
     if not isinstance(raw_messages, list) or not raw_messages:
         return None, "messages array is required"
     if len(raw_messages) > MAX_MESSAGES:
         return None, f"จำกัดสูงสุด {MAX_MESSAGES} ข้อความต่อคำขอ"
 
     clean = []
+    text_limit = MAX_API_TEXT_CHARS if allow_tools else MAX_TOTAL_TEXT_CHARS
     total_chars = 0
     total_images = 0
 
+    pending = set()
     for msg in raw_messages:
         if not isinstance(msg, dict):
             return None, "รูปแบบ message ไม่ถูกต้อง"
         role = str(msg.get("role") or "")
-        if role not in ALLOWED_ROLES:
+        if role not in ALLOWED_ROLES and not (allow_tools and role == "tool"):
             return None, f"ไม่อนุญาต role '{role}'"
         content = msg.get("content")
+        extra = {}
+        if allow_tools and role == "assistant" and "tool_calls" in msg:
+            calls = msg["tool_calls"]
+            if not isinstance(calls, list) or not calls or len(calls) > 64:
+                return None, "invalid tool_calls"
+            for call in calls:
+                if not isinstance(call, dict) or call.get("type") != "function":
+                    return None, "invalid tool call"
+                cid, fn = call.get("id"), call.get("function")
+                if not isinstance(cid, str) or not cid or cid in pending or not isinstance(fn, dict) or not isinstance(fn.get("name"), str) or not isinstance(fn.get("arguments"), str):
+                    return None, "invalid tool call"
+                pending.add(cid)
+                total_chars += len(fn["arguments"])
+            extra["tool_calls"] = calls
+            if content is None:
+                content = ""
+        if role == "tool":
+            cid = msg.get("tool_call_id")
+            if not isinstance(cid, str) or cid not in pending or not isinstance(content, str):
+                return None, "invalid tool result"
+            pending.remove(cid)
+            extra["tool_call_id"] = cid
         if isinstance(content, str):
             total_chars += len(content)
-            if total_chars > MAX_TOTAL_TEXT_CHARS:
+            if total_chars > text_limit:
                 return None, "ข้อความรวมยาวเกินกำหนด"
-            clean.append({"role": role, "content": content})
+            clean.append({"role": role, "content": content, **extra})
         elif isinstance(content, list):
             parts = []
             for p in content:
@@ -524,7 +631,7 @@ def sanitize_messages(raw_messages: object) -> tuple[list[dict] | None, str | No
                     if not isinstance(txt, str):
                         return None, "text content ต้องเป็น string"
                     total_chars += len(txt)
-                    if total_chars > MAX_TOTAL_TEXT_CHARS:
+                    if total_chars > text_limit:
                         return None, "ข้อความรวมยาวเกินกำหนด"
                     parts.append({"type": "text", "text": txt})
                 elif ptype == "image_url":
@@ -538,19 +645,22 @@ def sanitize_messages(raw_messages: object) -> tuple[list[dict] | None, str | No
                     parts.append({"type": "image_url", "image_url": {"url": url}})
                 else:
                     return None, f"ไม่อนุญาต content type '{ptype}'"
-            clean.append({"role": role, "content": parts})
+            clean.append({"role": role, "content": parts, **extra})
         else:
             return None, "รูปแบบ content ไม่ถูกต้อง"
 
+    if pending:
+        return None, "missing tool result"
     return clean, None
 
 
 def run_extract_sandbox(payload_bytes: bytes) -> tuple[int, dict]:
     minimal_env = {
-        "SYSTEMROOT": os.environ.get("SYSTEMROOT", r"C:\Windows"),
         "PYTHONUTF8": "1",
         "PYTHONDONTWRITEBYTECODE": "1",
     }
+    if os.name == "nt":
+        minimal_env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
     try:
         proc = subprocess.run(
             [sys.executable, "-I", WORKER_PATH],
@@ -599,6 +709,18 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Security-Policy", PAGE_CSP)
 
     def _send_json(self, code: int, obj: dict, cors: bool = False):
+        if code == 400 and self.path.split("?", 1)[0] == "/v1/chat/completions":
+            reason = obj.get("error", "")
+            checks = (
+                ("ข้อความรวมยาวเกินกำหนด", "message_text_limit"),
+                ("จำกัดสูงสุด", "message_or_image_count"),
+                ("invalid tool", "tool_validation"),
+                ("content", "content_validation"),
+                ("role", "role_validation"),
+                ("context", "context_limit_or_setting"),
+            )
+            category = next((label for match, label in checks if match in str(reason)), "other")
+            print(f"chat 400: category={category} handler_line={sys._getframe(1).f_lineno} body_bytes={self.headers.get('Content-Length', '').isdigit() and int(self.headers['Content-Length'])}", flush=True)
         data = json.dumps(obj, ensure_ascii=False).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -666,17 +788,13 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
             return
         path = self.path.split("?", 1)[0]
         if path == "/v1/models":
-            h = fetch_basalt_health()
-            model_id = h.get("model_id") or "Qwen4-35B-A3B TH NVFP4"
-            self._send_json(200, {
-                "object": "list",
-                "data": [{
-                    "id": model_id,
-                    "object": "model",
-                    "created": 1797731213,
-                    "owned_by": "lungjead-local-ai",
-                }],
-            }, cors=True)
+            try:
+                with urllib.request.urlopen(f"{BASALT_URL}/v1/models", timeout=3) as upstream:
+                    models = json.load(upstream)
+            except (OSError, ValueError):
+                self._send_json(503, {"error": {"message": "Model list unavailable", "type": "upstream_error"}}, cors=True)
+                return
+            self._send_json(200, models, cors=True)
             return
 
         if path in ("/", "/index.html"):
@@ -704,6 +822,10 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
 
         if path == "/api/stats":
             self._send_json(200, fetch_all_stats())
+            return
+
+        if path == "/api/xray":
+            self._send_json(200, fetch_xray())
             return
 
         self._send_json(404, {"error": "not found"})
@@ -749,10 +871,39 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": f"invalid json: {e}"}, cors=cors)
             return
 
-        clean_messages, msg_err = sanitize_messages(req_obj.get("messages"))
+        clean_messages, msg_err = sanitize_messages(req_obj.get("messages"), allow_tools=is_public_v1)
         if msg_err:
             self._send_json(400, {"error": msg_err}, cors=cors)
             return
+
+        tool_options = {}
+        if is_public_v1:
+            tools = req_obj.get("tools", [])
+            if not isinstance(tools, list) or len(tools) > 128 or any(
+                not isinstance(t, dict) or t.get("type") != "function" or
+                not isinstance(t.get("function"), dict) or
+                not isinstance(t["function"].get("name"), str) or
+                not t["function"]["name"] or
+                not isinstance(t["function"].get("parameters", {}), dict)
+                for t in tools
+            ):
+                self._send_json(400, {"error": "invalid tools"}, cors=cors)
+                return
+            if tools:
+                tool_options["tools"] = tools
+            if "tool_choice" in req_obj:
+                choice = req_obj["tool_choice"]
+                names = {t["function"]["name"] for t in tools}
+                named = isinstance(choice, dict) and choice.get("type") == "function" and isinstance(choice.get("function"), dict) and isinstance(choice["function"].get("name"), str) and choice["function"]["name"] in names
+                if not named and choice not in ("auto", "none", "required"):
+                    self._send_json(400, {"error": "invalid tool_choice"}, cors=cors)
+                    return
+                if choice == "required" and not tools:
+                    self._send_json(400, {"error": "tool_choice requires tools"}, cors=cors)
+                    return
+                tool_options["tool_choice"] = choice
+            if isinstance(req_obj.get("parallel_tool_calls"), bool):
+                tool_options["parallel_tool_calls"] = req_obj["parallel_tool_calls"]
 
         client_ip = self._client_ip()
         ticket, q_err = _queue.enqueue(client_ip)
@@ -812,8 +963,9 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
                 if not emit_sse({"queue": {"position": 0, "waiting": wcnt, "max_waiting": QUEUE_MAX_WAITING}}):
                     return
 
-            health = fetch_basalt_health()
-            model_name = health.get("model_id") or "Qwen4-35B-A3B TH NVFP4"
+            model_name = DEFAULT_MODEL_ID
+            if is_public_v1:
+                model_name = req_obj.get("model") or DEFAULT_MODEL_ID
             default_mt = 2048 if is_public_v1 else 4096
             try:
                 token_cap = MAX_TOKENS_CAP if is_public_v1 else MAX_TOKENS_CAP_CHAT
@@ -832,6 +984,7 @@ class PlaygroundHandler(BaseHTTPRequestHandler):
                 "temperature": temperature,
                 "presence_penalty": PRESENCE_PENALTY,
                 "stream": want_stream,
+                **tool_options,
             }
             if want_stream:
                 upstream_payload["stream_options"] = {"include_usage": True}
