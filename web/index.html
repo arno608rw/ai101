@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Basalt AI Playground — Qwen4-35B-A3B NVFP4 (DFlash-2)</title>
+<title>Basalt Playground</title>
 <script>
   try {
     if (localStorage.getItem("basalt_theme_v2") === "dark") {
@@ -99,9 +99,7 @@
   .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
   .logo {
     width: 34px; height: 34px; border-radius: 9px;
-    background: linear-gradient(135deg, var(--accent-2), var(--accent), #6366f1, var(--accent-2));
-    background-size: 260% 260%;
-    animation: logoFlow 6s ease infinite;
+    background: var(--accent);
     color: #031218; font-weight: 800; font-size: 15px;
     display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
     box-shadow: 0 2px 12px rgba(34,211,238,.28);
@@ -275,11 +273,6 @@
     position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 54; display: none;
   }
   .expand-backdrop.open { display: block; }
-  @keyframes logoFlow { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
-  @keyframes pulseOk {
-    0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); }
-    50% { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
-  }
   @keyframes pulseBusy {
     0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,.75); transform: scale(1); }
     50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); transform: scale(1.12); }
@@ -296,10 +289,6 @@
   @keyframes modalIn {
     from { opacity: 0; transform: translateY(8px) scale(.97); }
     to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  @keyframes heroFloat {
-    0%,100% { background-position: 0% 0%, 100% 100%, 0 0; }
-    50% { background-position: 20% 15%, 80% 85%, 24px 24px; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
@@ -385,77 +374,18 @@
     border: 2px solid transparent; border-top-color: currentColor; border-right-color: currentColor;
     animation: qSpin .9s linear infinite;
   }
-  .spec-strip {
-    margin-top: 12px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    text-align: left;
-  }
-  .spec-item {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    padding: 8px 10px;
-  }
-  .spec-item .k { font-size: 10.5px; color: var(--muted); }
-  .spec-item .v { font-size: 12px; font-weight: 700; color: var(--text); margin-top: 2px; word-break: break-word; }
-  .local-proof {
-    margin-top: 10px;
-    padding: 7px 10px;
-    border-radius: 8px;
-    background: var(--tag-bg);
-    border: 1px solid var(--accent-2);
-    color: var(--accent-2);
-    font-size: 12px;
-    font-weight: 700;
-  }
   .empty {
-    margin: auto; max-width: 680px; text-align: center; color: var(--muted);
-    padding: 22px;
-    background:
-      radial-gradient(circle at 12% 18%, rgba(34,211,238,.12), transparent 42%),
-      radial-gradient(circle at 88% 82%, rgba(16,185,129,.12), transparent 45%),
-      radial-gradient(rgba(148,163,184,.16) 1px, transparent 1px),
-      var(--empty-bg);
-    background-size: 160% 160%, 160% 160%, 24px 24px, auto;
-    animation: heroFloat 12s ease-in-out infinite, msgIn .35s ease;
-    border: 1px dashed var(--border); border-radius: 14px;
+    margin: auto;
+    max-width: 38rem;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
   }
-  .spec-item {
-    transition: transform .15s, border-color .15s;
-  }
-  .spec-item:hover { transform: translateY(-2px); border-color: var(--accent); }
   .preset-btn:hover { border-color: var(--accent); background: var(--hover-bg); transform: translateY(-1px); }
   .kpi-box { transition: transform .15s, border-color .15s; }
   .kpi-box:hover { transform: translateY(-1px); border-color: var(--accent); }
   .msg { animation: msgIn .24s ease-out; }
   .modal-backdrop.open .modal-card { animation: modalIn .2s ease-out; }
-  .how-box {
-    margin-top: 12px; padding: 12px; border-radius: 10px;
-    background: var(--panel-2); border: 1px solid var(--border);
-    text-align: left;
-  }
-  .how-title {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 12.5px; font-weight: 700; color: var(--accent); margin-bottom: 8px;
-  }
-  .stack-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  .stack-pill {
-    font-size: 11px; padding: 3px 8px; border-radius: 999px;
-    background: var(--panel); border: 1px solid var(--border); color: var(--text);
-  }
-  .flow-line {
-    font-size: 11.5px; color: var(--muted); line-height: 1.5;
-    padding: 6px 8px; border-radius: 7px; background: var(--panel);
-    border: 1px dashed var(--border);
-  }
-  .how-link {
-    background: transparent; border: 1px solid var(--accent); color: var(--accent);
-    border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 600;
-    cursor: pointer; font-family: var(--font); white-space: nowrap;
-  }
-  .how-link:hover { background: var(--hover-bg); }
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(15,23,42,.58);
     display: none; align-items: center; justify-content: center;
@@ -843,7 +773,7 @@
   }
   .btn-attach:hover { border-color: var(--accent); background: var(--hover-bg); }
   .btn-send {
-    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    background: var(--accent);
     color: var(--btn-text);
   }
   .btn-send:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -876,12 +806,10 @@
     <div class="brand">
       <div class="logo">B</div>
       <div class="brand-text">
-        <h1>Basalt AI Playground — Qwen4-35B-A3B NVFP4 (DFlash-2)</h1>
-        <div class="sub">เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · Basalt v0.10.0 · Local AI 100%</div>
+        <h1>Basalt Playground</h1>
       </div>
     </div>
     <div class="status-bar">
-      <span class="pill pill-local">Local AI 100%</span>
       <span class="pill" id="status-pill"><span class="dot" id="status-dot"></span><span id="status-text">กำลังตรวจสอบ...</span></span>
       <span class="pill pill-q-free" id="queue-pill">คิว: ไม่มีคิว (ว่าง)</span>
       <span class="pill" id="slot-pill">Slot: --</span>
@@ -899,9 +827,9 @@
     <aside class="left-panel">
       <div>
         <div class="section-title">
-          <span>โจทย์ทดสอบ (28 ข้อ)</span>
+          <span>โจทย์ทดสอบ</span>
           <span style="display:inline-flex;align-items:center;gap:6px;">
-            <button type="button" class="rand-btn" id="random-preset-btn" title="สุ่มโจทย์ทดสอบ 1 ข้อ">🎲 สุ่มเล่น</button>
+            <button type="button" class="rand-btn" id="random-preset-btn" title="สุ่มโจทย์ทดสอบ 1 ข้อ">สุ่มโจทย์</button>
             <span id="preset-count" style="color:var(--muted);font-size:10.5px;">28 ข้อ</span>
           </span>
         </div>
@@ -979,32 +907,8 @@
     <section class="chat-pane" id="drop-zone">
       <div id="messages">
         <div class="empty" id="empty-state">
-          <h2>พร้อมทดสอบ Basalt v0.10.0 + Qwen4-35B-A3B NVFP4</h2>
-          <p>พิมพ์คำถาม, กดโจทย์ยากทางซ้าย หรือกด <strong>แนบไฟล์</strong> / ลากวาง / Ctrl+V วางรูปภาพ (Vision จริง) และเอกสาร PDF, DOCX, XLSX, CSV, TXT, โค้ด ได้ทันที</p>
-          <div class="local-proof">✓ เครื่องลุงจืด เปิดทิ้งไว้ ทดสอบได้เลย · รัน Local AI 100% ไม่เรียก Cloud API</div>
-          <div class="spec-strip">
-            <div class="spec-item"><div class="k">ซีพียู</div><div class="v" id="empty-cpu">กำลังโหลด...</div></div>
-            <div class="spec-item"><div class="k">การ์ดจอ</div><div class="v" id="empty-gpu">กำลังโหลด...</div></div>
-            <div class="spec-item"><div class="k">แรม</div><div class="v" id="empty-ram">กำลังโหลด...</div></div>
-            <div class="spec-item"><div class="k">ไฟล์โมเดลในเครื่อง</div><div class="v" id="empty-model">กำลังโหลด...</div></div>
-          </div>
-          <div class="how-box">
-            <div class="how-title">
-              <span>ใช้อะไรทำ &amp; ทำอย่างไร</span>
-              <span style="display:inline-flex;gap:6px;">
-                <button type="button" class="how-link" id="open-api-inline">Public API</button>
-                <button type="button" class="how-link" id="open-about-inline">ดูวิธีทำและสถาปัตยกรรม</button>
-              </span>
-            </div>
-            <div class="stack-pills">
-              <span class="stack-pill">Qwen4-35B-A3B NVFP4 (32.02 GB)</span>
-              <span class="stack-pill">Basalt v0.10.0 + DFlash-2</span>
-              <span class="stack-pill">Vision dynamic</span>
-              <span class="stack-pill">Python Proxy</span>
-              <span class="stack-pill">Tailscale + Caddy HTTPS</span>
-            </div>
-            <div class="flow-line">เบราว์เซอร์ (HTTPS) → Caddy Reverse Proxy → Tailscale VPN (เข้ารหัส) → PC ลุงจืด → Basalt v0.10.0 (RTX 5060 Ti 16GB + RAM 96GB)</div>
-          </div>
+          <h2>เริ่มแชท</h2>
+          <p>พิมพ์คำถาม เลือกโจทย์จากรายการ หรือแนบรูปภาพและเอกสาร</p>
         </div>
       </div>
 
@@ -1027,7 +931,7 @@
 
     <aside class="right-panel" id="stats-panel">
       <div>
-        <div class="section-title"><span>สเปกเครื่องลุงจืด (Local AI 100%)</span><span style="color:var(--accent-2);font-size:11px;">✓ Local</span></div>
+        <div class="section-title"><span>สเปกเครื่อง</span></div>
         <div class="card">
           <div class="mini-row"><span>ซีพียู</span><strong id="sp-cpu">--</strong></div>
           <div class="mini-row"><span>การ์ดจอ</span><strong id="sp-gpu">--</strong></div>
@@ -1343,8 +1247,6 @@ console.log(data.choices[0].message.content);</pre>
   const openAbout = () => aboutModal.classList.add("open");
   const closeAbout = () => aboutModal.classList.remove("open");
   el("about-toggle").addEventListener("click", openAbout);
-  const inlineAbout = el("open-about-inline");
-  if (inlineAbout) inlineAbout.addEventListener("click", openAbout);
   el("close-about").addEventListener("click", closeAbout);
   aboutModal.addEventListener("click", (e) => { if (e.target === aboutModal) closeAbout(); });
 
@@ -1352,8 +1254,6 @@ console.log(data.choices[0].message.content);</pre>
   const openApi = () => apiModal.classList.add("open");
   const closeApi = () => apiModal.classList.remove("open");
   el("api-toggle").addEventListener("click", openApi);
-  const inlineApi = el("open-api-inline");
-  if (inlineApi) inlineApi.addEventListener("click", openApi);
   el("close-api").addEventListener("click", closeApi);
   apiModal.addEventListener("click", (e) => { if (e.target === apiModal) closeApi(); });
 
@@ -2486,13 +2386,6 @@ console.log(data.choices[0].message.content);</pre>
         el("sp-ram").textContent = ramLabel;
         el("sp-os").textContent = h.os || "--";
         el("sp-model").textContent = modLabel;
-        const ec = el("empty-cpu");
-        if (ec) {
-          ec.textContent = h.cpu;
-          el("empty-gpu").textContent = gpuLabel;
-          el("empty-ram").textContent = ramLabel;
-          el("empty-model").textContent = modLabel;
-        }
       }
 
       const dot = el("status-dot");
