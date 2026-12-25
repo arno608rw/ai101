@@ -46,7 +46,7 @@ if muse_model := os.environ.get("AI101_MUSE_MODEL"):
     config["models"][0]["max-context"] = 65536
     config["models"].append({
         "model": muse_model, "alias": "Muse-Glimmer-1.5-30B-STQ-3.00bpw-Attn3.50",
-        "max-context": 131072, "kv": "int8", "spec": 16, "max-running": 1, "vram-reserve-mib": 300,
+        "max-context": 98304, "kv": "int8", "spec": 16, "max-running": 4, "vram-reserve-mib": 300, "stall-seconds": 300,
     })
 with open(sys.argv[1], "w") as f:
     json.dump(config, f, indent=2)
